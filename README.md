@@ -122,3 +122,27 @@ The separate `demo_bot.py` and `.github/workflows/demo-futures.yml` files add au
 Never put API credentials in source code, README, issues, or commits. Use a Demo Trading API key with Futures trading access only; disable withdrawals and any unrelated permissions. If credentials are missing, the bot stops without placing an order.
 
 The dashboard and original paper bot remain separate from this demo executor. The demo workflow updates `demo_state.json` and `demo_report.md`.
+
+
+## Supervised ML AI Engine (Demo only)
+
+The Demo executor now uses a real supervised machine-learning pipeline instead of the old EMA crossover rule as its entry signal.
+
+- Model: `RandomForestClassifier` (scikit-learn)
+- Inputs: 15m OHLCV-derived returns, EMA relationships, RSI, ATR/range, candle body, volume ratio and volatility
+- Target: BTCUSDT direction over the next 3 closed candles (45 minutes), with a neutral-return band
+- Training: recent closed Demo Futures candles; the model is retrained on each scheduled run
+- Validation: chronological 80/20 holdout with a 3-candle purge to reduce label leakage
+- Backtest: simple out-of-sample 3-candle holding simulation with estimated round-trip fees; funding, spread, slippage, stop execution and market impact are not fully modeled
+- Safety: the model returns HOLD if validation score is weak or prediction confidence/margin is insufficient
+- Reports: `demo_report.md` includes model type, probabilities, validation score and holdout simulation metrics
+
+The ML model is experimental. A holdout score or simulated return does not establish a profitable edge and does not guarantee future performance. It is retrained from a limited recent data window and may overfit or fail under changing market conditions. Continue Demo-only testing and review the reports before considering any other deployment.
+
+### AI files
+
+- `ai_engine.py` — features, supervised training, chronological validation, holdout simulation and prediction
+- `requirements-ai.txt` — NumPy and scikit-learn dependencies
+- `test_ai_engine.py` — offline synthetic-data smoke test run by GitHub Actions
+
+The Demo workflow installs dependencies and runs the offline AI smoke test before it checks API secrets. If Demo API secrets are absent, it skips exchange trading and places no order.
