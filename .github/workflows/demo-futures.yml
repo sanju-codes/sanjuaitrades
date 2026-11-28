@@ -26,9 +26,13 @@ jobs:
       - name: Install ML dependencies
         run: pip install -r requirements-ai.txt
       - name: Validate Python syntax
-        run: python -m py_compile demo_bot.py ai_engine.py test_ai_engine.py
-      - name: Run offline AI engine smoke test
-        run: python test_ai_engine.py
+        run: python -m py_compile demo_bot.py ai_engine.py rl_agent.py continuous_trainer.py test_ai_engine.py test_rl_engine.py
+      - name: Run offline AI engine smoke tests
+        run: |
+          python test_ai_engine.py
+          python test_rl_engine.py
+      - name: Collect candles and run continuous RL training
+        run: python continuous_trainer.py
       - name: Run DEMO-only Futures bot
         env:
           DEMO_MODE: "true"
@@ -46,7 +50,7 @@ jobs:
           if [ -f demo_state.json ] || [ -f demo_report.md ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add demo_state.json demo_report.md
+            git add demo_state.json demo_report.md rl_training_data.json rl_model.json rl_training_report.json
             git diff --cached --quiet || git commit -m "Update Binance Futures demo report"
             git push
           fi
