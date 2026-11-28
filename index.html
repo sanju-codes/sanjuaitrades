@@ -111,7 +111,17 @@ async function loadDemo(){
   document.getElementById('aiReason').textContent=(m.decision_reason||'No decision reason')+'\n'+(d.activity||'');
  }catch(e){
   document.getElementById('aiMode').textContent='NOT RUN';
-  document.getElementById('aiReason').textContent=e.message+' — add Demo API secrets and run the AI Demo workflow.';
+  document.getElementById('aiReason').textContent=e.message+' — training can run without Demo API credentials; Demo execution requires Demo secrets.';
+  try{
+   const trr=await fetch(base+'rl_training_report.json?t='+Date.now(),{cache:'no-store'});
+   if(trr.ok){
+    const tr=await trr.json();
+    document.getElementById('rlStatus').textContent=tr.status||'TRAINING';
+    document.getElementById('rlAction').textContent='HOLD';
+    document.getElementById('rlCandles').textContent=tr.candles_stored??tr.candles??'—';
+    document.getElementById('rlPromotion').textContent=tr.decision||'PENDING';
+   }
+  }catch(_){}
  }
 }
 async function load(){
