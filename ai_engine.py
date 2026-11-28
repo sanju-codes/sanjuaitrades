@@ -67,8 +67,6 @@ def build_features(c):
     features = []
     indexes = []
     for i in range(50, len(close)):
-        if i >= len(close) - HORIZON:
-            continue
         v20 = vol[i-20:i].mean()
         std20 = close[i-20:i].std()
         row = [
@@ -98,17 +96,20 @@ def build_features(c):
 def train_and_predict(candles):
     X, indexes, indicators = build_features(candles)
     close = candles["close"]
+    labelled = indexes <= (len(close) - HORIZON - 1)
+    X_labelled = X[labelled]
+    labelled_indexes = indexes[labelled]
     y = []
-    for i in indexes:
+    for i in labelled_indexes:
         future_return = close[i + HORIZON] / close[i] - 1.0
         y.append(1 if future_return > LABEL_BAND else (-1 if future_return < -LABEL_BAND else 0))
     y = np.asarray(y, dtype=int)
-    if len(X) < MIN_ROWS:
-        raise RuntimeError(f"Insufficient ML training rows: {len(X)}")
+    if len(X_labelled) < MIN_ROWS:
+        raise RuntimeError(f"Insufficient ML training rows: {len(X_labelled)}")
 
-    split = int(len(X) * 0.80)
+    split = int(len(X_labelled) * 0.80)
     train_end = split - HORIZON  # purge overlapping forward labels at the split
-    if train_end < 200 or len(X) - split < 50:
+    if train_end < 200 or len(X_labelled) - split < 50:
         raise RuntimeError("Not enough chronological train/test samples")
     params = dict(
         n_estimators=180, max_depth=6, min_samples_leaf=8,
@@ -116,12 +117,12 @@ def train_and_predict(candles):
         random_state=42, n_jobs=-1
     )
     validation_model = RandomForestClassifier(**params)
-    validation_model.fit(X[:train_end], y[:train_end])
-    validation_pred = validation_model.predict(X[split:])
+    validation_model.fit(X_labelled[:train_end], y[:train_end])
+    validation_pred = validation_model.predict(X_labelled[split:])
     score = float(balanced_accuracy_score(y[split:], validation_pred))
     # Refit only after the chronological holdout has been measured.
     model = RandomForestClassifier(**params)
-    model.fit(X, y)
+    model.fit(X_labelled, y)
     probabilities = model.predict_proba(X[-1:].reshape(1, -1))[0]
     probs = {int(label): float(prob) for label, prob in zip(model.classes_, probabilities)}
     p_down, p_hold, p_up = probs.get(-1, 0.0), probs.get(0, 0.0), probs.get(1, 0.0)
@@ -138,8 +139,8 @@ def train_and_predict(candles):
         "model": "RandomForestClassifier",
         "model_type": "supervised_machine_learning",
         "forecast_horizon_candles": HORIZON,
-        "training_samples": int(len(X)),
-        "validation_samples": int(len(X) - split),
+        "training_samples": int(len(X_labelled)),
+        "validation_samples": int(len(X_labelled) - split),
         "validation_balanced_accuracy": round(score, 4),
         "probability_down": round(p_down, 4),
         "probability_hold": round(p_hold, 4),
