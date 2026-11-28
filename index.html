@@ -91,5 +91,5 @@ async function load(){
   document.getElementById('refreshed').textContent='Dashboard refreshed '+new Date().toLocaleTimeString();
  }catch(e){document.getElementById('connection').textContent='WAITING FOR BOT';document.getElementById('activity').textContent=e.message+' — run the paper trading workflow once.';document.getElementById('refreshed').textContent='Dashboard refresh '+new Date().toLocaleTimeString();}
 }
-load();setInterval(load,5000);window.addEventListener('resize',()=>load());
+connectLive();load();setInterval(load,5000);window.addEventListener('resize',()=>drawChart(livePoints));
 </script></body></html>
