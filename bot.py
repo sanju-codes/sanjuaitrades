@@ -80,6 +80,13 @@ def main():
         state["position"] = {"side": signal, "entry": price, "qty": qty}
         events.append(f"Opened paper {signal} at {price:.2f}; notional {notional:.2f} USDT")
     state["last_signal"] = signal
+    state["last_price"] = price
+    state["ema9"] = fast
+    state["ema21"] = slow
+    state["rsi14"] = momentum
+    state["symbol"] = SYMBOL
+    state["interval"] = INTERVAL
+    state["last_activity"] = "; ".join(events) if events else "No position change in the latest run."
     state["updated_at"] = datetime.now(timezone.utc).isoformat()
     save_state(state)
 
