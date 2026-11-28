@@ -137,8 +137,16 @@ def main():
         "quantity": format(qty, "f"), "newOrderRespType": "RESULT"
     }, signed=True)
     if entry.get("status") != "FILLED":
-        raise RuntimeError(f"Entry order not confirmed FILLED: {entry}")
-    fill = Decimal(entry.get("avgPrice") or str(price))
+        # A partially filled market order must never be left without protection.
+        executed = Decimal(entry.get("executedQty", "0"))
+        if executed > 0:
+            request("POST", "/fapi/v1/order", {
+                "symbol": SYMBOL, "side": close_side, "type": "MARKET",
+                "quantity": format(executed, "f"), "reduceOnly": "true"
+            }, signed=True)
+        raise RuntimeError(f"Entry was not fully filled; any partial fill was flattened: {entry}")
+    avg_price = Decimal(entry.get("avgPrice") or "0")
+    fill = avg_price if avg_price > 0 else price
     sl = fill * (Decimal("1") - STOP_FRACTION if signal == "LONG" else Decimal("1") + STOP_FRACTION)
     tp = fill * (Decimal("1") + STOP_FRACTION * REWARD_RISK if signal == "LONG" else Decimal("1") - STOP_FRACTION * REWARD_RISK)
     tick = Decimal(price_filter["tickSize"])
