@@ -9,7 +9,7 @@
 main{max-width:1120px;margin:auto;padding:28px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5d8dff,#8a5cff);display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 28px #426aff55}.brand h1{font-size:19px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .status{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 10px var(--green)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:26px 0 12px}
+.chart-wrap{height:280px;position:relative;margin-top:14px}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}\nh2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:26px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#141f32,#0f1726);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.k{font-size:12px;color:var(--muted)}.v{font-size:clamp(21px,4vw,30px);font-weight:750;margin-top:10px;letter-spacing:-.7px;overflow-wrap:anywhere}.sub{font-size:12px;color:var(--muted);margin-top:7px}
 .signal{display:flex;align-items:center;justify-content:space-between;gap:20px}.signal .v{font-size:36px}.pill{border-radius:99px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:.7px;background:#24324a;color:#c4d3ed}.long{color:var(--green);background:#123b34}.short{color:var(--red);background:#451e2b}
 .twocol{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #22314a;font-size:13px;gap:12px}.row:last-child{border:0}.row span:first-child{color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word;color:#c5d3e9;font:13px/1.7 ui-monospace,monospace;margin:8px 0 0}
@@ -18,6 +18,7 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <body><main>
 <header class="top"><div class="brand"><div class="logo">S</div><div><h1>SANJU AI FUTURES</h1><p>BINANCE FUTURES · PAPER TRADING TERMINAL</p></div></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
 <section class="card signal"><div><div class="k">CURRENT STRATEGY SIGNAL</div><div class="v" id="signal">—</div><div class="sub" id="market">BTCUSDT · 15m</div></div><span class="pill" id="mode">PAPER MODE</span></section>
+<h2>Live price graph</h2><section class="card"><div class="k">BTCUSDT · PRICE HISTORY FROM BOT RUNS</div><div class="chart-wrap"><canvas id="priceChart" aria-label="BTCUSDT price history chart"></canvas></div><div class="chart-meta"><span id="chartRange">Waiting for price history…</span><span>Updates with each bot run · Dashboard polls every 5 sec</span></div></section>
 <h2>Market overview</h2><section class="grid">
 <div class="card"><div class="k">LAST PRICE</div><div class="v" id="price">—</div><div class="sub">USDT · Last closed candle</div></div>
 <div class="card"><div class="k">EMA 9</div><div class="v" id="ema9">—</div><div class="sub">Fast trend</div></div>
@@ -39,10 +40,26 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <script>
 const base='https://raw.githubusercontent.com/sanju-codes/sanjuaitrades/main/';
 const fmt=(n,d=2)=>Number.isFinite(Number(n))?Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+
+function drawChart(points){
+ const canvas=document.getElementById('priceChart'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.floor(w*dpr));canvas.height=Math.max(1,Math.floor(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const vals=points.map(p=>Number(p.price)).filter(Number.isFinite);
+ if(vals.length<2){ctx.fillStyle='#8ea0bb';ctx.font='13px system-ui';ctx.fillText('Price history will appear after the next bot runs.',12,30);return;}
+ const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.12||1,lo=min-pad,hi=max+pad,left=12,right=w-78,top=14,bottom=h-28;
+ ctx.strokeStyle='#22314a';ctx.lineWidth=1;
+ for(let n=0;n<4;n++){const y=top+(bottom-top)*n/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#8ea0bb';ctx.font='10px system-ui';ctx.fillText((hi-(hi-lo)*n/3).toFixed(1),right+7,y+3);}
+ const x=k=>left+(right-left)*k/(vals.length-1),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+ const grad=ctx.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,'rgba(39,217,154,.28)');grad.addColorStop(1,'rgba(39,217,154,0)');
+ ctx.beginPath();vals.forEach((v,k)=>k?ctx.lineTo(x(k),y(v)):ctx.moveTo(x(k),y(v)));ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+ ctx.beginPath();vals.forEach((v,k)=>k?ctx.lineTo(x(k),y(v)):ctx.moveTo(x(k),y(v)));ctx.strokeStyle='#27d99a';ctx.lineWidth=2;ctx.stroke();
+ const last=vals[vals.length-1];ctx.fillStyle='#27d99a';ctx.beginPath();ctx.arc(right,y(last),3.5,0,Math.PI*2);ctx.fill();
+ document.getElementById('chartRange').textContent=vals.length+' samples · '+min.toFixed(2)+' – '+max.toFixed(2)+' USDT';
+}
 async function load(){
  try{
   const r=await fetch(base+'state.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('State not available');const s=await r.json();
-  document.getElementById('connection').textContent='CONNECTED';
+  document.getElementById('connection').textContent='CONNECTED';\n  drawChart(Array.isArray(s.price_history)?s.price_history:[]);
   const sig=s.last_signal||'NONE',signal=document.getElementById('signal');signal.textContent=sig;signal.style.color=sig==='LONG'?'#27d99a':sig==='SHORT'?'#ff667d':'#edf3ff';
   document.getElementById('market').textContent=(s.symbol||'BTCUSDT')+' · '+(s.interval||'15m');
   document.getElementById('price').textContent=fmt(s.last_price);
@@ -58,5 +75,5 @@ async function load(){
   document.getElementById('refreshed').textContent='Dashboard refreshed '+new Date().toLocaleTimeString();
  }catch(e){document.getElementById('connection').textContent='WAITING FOR BOT';document.getElementById('activity').textContent=e.message+' — run the paper trading workflow once.';document.getElementById('refreshed').textContent='Dashboard refresh '+new Date().toLocaleTimeString();}
 }
-load();setInterval(load,5000);
+load();setInterval(load,5000);window.addEventListener('resize',()=>load());
 </script></body></html>
