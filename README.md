@@ -4,9 +4,9 @@
   <strong>Free GitHub Actions · Binance Futures Market Data · Paper Trading</strong>
 </p>
 
-A lightweight Python bot that reads public BTCUSDT Futures candlestick data and simulates trades using an EMA crossover + RSI strategy. It runs through GitHub Actions, so you do not need an APK, VPS, or paid hosting.
+A GitHub Actions-based BTCUSDT Futures project with two separate modes: a legacy EMA/RSI paper simulator and a supervised machine-learning trader pinned to Binance USD-M Futures Demo Trading. No APK or paid VPS is required.
 
-> **Important:** This repository currently runs in **paper-trading mode only**. It does not connect to your Binance account and cannot place real orders.
+> **Safety:** The automatic exchange executor is hard-pinned to Binance Demo Trading. It is not configured for live Binance trading. Demo API credentials are stored only as GitHub Actions Secrets.
 
 ## Features
 
