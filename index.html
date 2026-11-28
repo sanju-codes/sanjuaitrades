@@ -41,6 +41,10 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <div class="card"><div class="k">VALIDATION SCORE</div><div class="v" id="aiScore">—</div><div class="sub">Chronological balanced accuracy</div></div>
 <div class="card"><div class="k">HOLDOUT TRADES</div><div class="v" id="aiBacktest">—</div><div class="sub">Out-of-sample simulation</div></div>
 <div class="card"><div class="k">DEMO EXECUTION</div><div class="v" id="aiStatus">—</div><div class="sub" id="aiUpdated">Waiting for first AI run</div></div>
+<div class="card"><div class="k">RL POLICY</div><div class="v" id="rlStatus">—</div><div class="sub">Approved Q-learning model</div></div>
+<div class="card"><div class="k">RL ACTION</div><div class="v" id="rlAction">HOLD</div><div class="sub">Must agree with ML</div></div>
+<div class="card"><div class="k">TRAINING DATA</div><div class="v" id="rlCandles">—</div><div class="sub">Stored 15m candles</div></div>
+<div class="card"><div class="k">AUTO PROMOTION</div><div class="v" id="rlPromotion">—</div><div class="sub">Candidate validation result</div></div>
 </section>
 <section class="card" style="margin-top:12px"><div class="k">AI DECISION REASON</div><pre id="aiReason">Waiting for AI model report…</pre></section>
 <h2>Bot activity</h2><section class="twocol">
@@ -99,6 +103,11 @@ async function loadDemo(){
   document.getElementById('aiBacktest').textContent=m.holdout_backtest_trades??'0';
   document.getElementById('aiStatus').textContent=d.status||'—';
   document.getElementById('aiUpdated').textContent=d.updated_at?new Date(d.updated_at).toLocaleString():'—';
+  const tr=m.training_report||{};
+  document.getElementById('rlStatus').textContent=m.rl_status||'NO MODEL';
+  document.getElementById('rlAction').textContent=m.rl_action||'HOLD';
+  document.getElementById('rlCandles').textContent=tr.candles_stored??tr.candles??'—';
+  document.getElementById('rlPromotion').textContent=tr.decision||tr.status||'PENDING';
   document.getElementById('aiReason').textContent=(m.decision_reason||'No decision reason')+'\n'+(d.activity||'');
  }catch(e){
   document.getElementById('aiMode').textContent='NOT RUN';
