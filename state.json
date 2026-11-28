@@ -1,17 +1,21 @@
 {
   "balance": 1000.0,
-  "position": null,
+  "position": {
+    "side": "LONG",
+    "entry": 59401.6,
+    "qty": 0.001683456337876421
+  },
   "trades": 0,
   "wins": 0,
-  "last_signal": "HOLD",
-  "last_price": 59441.6,
-  "ema9": 59447.47585295742,
-  "ema21": 59391.49225865495,
-  "rsi14": 67.38408930906145,
+  "last_signal": "LONG",
+  "last_price": 59401.6,
+  "ema9": 59328.78669119606,
+  "ema21": 59327.8139369505,
+  "rsi14": 58.50302696752876,
   "symbol": "BTCUSDT",
   "interval": "15m",
-  "last_activity": "No position change in the latest run.",
-  "updated_at": "2026-11-28T17:46:06.485179+00:00",
+  "last_activity": "Opened paper LONG at 59401.60; notional 100.00 USDT",
+  "updated_at": "2026-11-28T23:28:58.947654+00:00",
   "price_history": [
     {
       "time": "2026-11-28T09:29:05.656501+00:00",
@@ -20,6 +24,10 @@
     {
       "time": "2026-11-28T17:46:06.485162+00:00",
       "price": 59441.6
+    },
+    {
+      "time": "2026-11-28T23:28:58.947608+00:00",
+      "price": 59401.6
     }
   ]
 }

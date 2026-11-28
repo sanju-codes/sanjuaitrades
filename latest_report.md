@@ -1,15 +1,15 @@
 # SANJU AI Futures Bot — Paper Trading Report
 
-- Updated (UTC): 2026-11-28T17:46:06.485179+00:00
+- Updated (UTC): 2026-11-28T23:28:58.947654+00:00
 - Market: Binance Futures Testnet public candles / BTCUSDT / 15m
-- Last closed candle: 59441.60 USDT
-- Strategy signal: **HOLD**
-- EMA 9: 59447.48 | EMA 21: 59391.49 | RSI 14: 67.38
+- Last closed candle: 59401.60 USDT
+- Strategy signal: **LONG**
+- EMA 9: 59328.79 | EMA 21: 59327.81 | RSI 14: 58.50
 - Virtual balance: 1000.00 USDT
 - Closed trades: 0 | Wins: 0
-- Open paper position: None
+- Open paper position: {'side': 'LONG', 'entry': 59401.6, 'qty': 0.001683456337876421}
 
 ## Activity
-- No position change this run
+- Opened paper LONG at 59401.60; notional 100.00 USDT
 
 > Simulation only. No Binance account, API key, or real order is used. Results exclude funding, slippage, liquidation, and exact exchange execution effects.
