@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from ai_engine import get_ai_signal
+from rl_agent import choose_action
 
 BASE = "https://demo-fapi.binance.com"
 SYMBOL = "BTCUSDT"
@@ -66,6 +67,21 @@ def get_signal():
     # Supervised ML model trains on recent closed 15m candles and predicts the next 3.
     return get_ai_signal()
 
+def load_rl_inputs():
+    try:
+        with open("rl_training_data.json", "r", encoding="utf-8") as f:
+            rows = json.load(f)
+        candles = {
+            "open": [float(r[1]) for r in rows], "high": [float(r[2]) for r in rows],
+            "low": [float(r[3]) for r in rows], "close": [float(r[4]) for r in rows],
+            "volume": [float(r[5]) for r in rows],
+        }
+        with open("rl_model.json", "r", encoding="utf-8") as f:
+            model = json.load(f)
+        return candles, model
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None, None
+
 def floor_step(value, step):
     value, step = Decimal(str(value)), Decimal(str(step))
     return (value / step).to_integral_value(rounding=ROUND_DOWN) * step
@@ -75,7 +91,24 @@ def main():
         raise RuntimeError("Safety lock: DEMO_MODE must be exactly true")
     if not API_KEY or not API_SECRET:
         raise RuntimeError("Add BINANCE_DEMO_API_KEY and BINANCE_DEMO_API_SECRET in GitHub Actions Secrets")
-    signal, price, fast, slow, momentum, ai_details = get_signal()
+    ml_signal, price, fast, slow, momentum, ai_details = get_signal()
+    rl_candles, rl_model = load_rl_inputs()
+    if rl_candles and rl_model:
+        rl_signal, rl_details = choose_action(rl_model, rl_candles)
+    else:
+        rl_signal, rl_details = "HOLD", {"rl_status": "NO_APPROVED_MODEL", "rl_action": "HOLD"}
+    # Both independent engines must agree before a Demo entry is considered.
+    signal = ml_signal if ml_signal in ("LONG", "SHORT") and ml_signal == rl_signal else "HOLD"
+    ai_details.update(rl_details)
+    ai_details["ml_signal"] = ml_signal
+    ai_details["hybrid_signal"] = signal
+    try:
+        with open("rl_training_report.json", "r", encoding="utf-8") as f:
+            ai_details["training_report"] = json.load(f)
+    except (OSError, ValueError):
+        ai_details["training_report"] = {}
+    if signal == "HOLD" and ml_signal in ("LONG", "SHORT") and rl_signal != ml_signal:
+        ai_details["decision_reason"] = "Hybrid safety gate: ML and RL do not agree; HOLD"
 
     # Refuse hedge mode: this bot deliberately supports one-way positions only.
     mode = request("GET", "/fapi/v1/positionSide/dual", signed=True)
