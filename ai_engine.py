@@ -120,6 +120,28 @@ def train_and_predict(candles):
     validation_model.fit(X_labelled[:train_end], y[:train_end])
     validation_pred = validation_model.predict(X_labelled[split:])
     score = float(balanced_accuracy_score(y[split:], validation_pred))
+    # Simple out-of-sample simulation: one position at a time, held for HORIZON candles.
+    validation_probabilities = validation_model.predict_proba(X_labelled[split:])
+    validation_classes = [int(x) for x in validation_model.classes_]
+    holdout_trades = []
+    cursor = 0
+    test_indexes = indexes[labelled][split:]
+    while cursor < len(test_indexes):
+        pmap = {label: float(prob) for label, prob in zip(validation_classes, validation_probabilities[cursor])}
+        p_down, p_up = pmap.get(-1, 0.0), pmap.get(1, 0.0)
+        direction = 1 if p_up >= MIN_PROBABILITY and p_up - p_down >= MIN_PROBABILITY_GAP else (
+            -1 if p_down >= MIN_PROBABILITY and p_down - p_up >= MIN_PROBABILITY_GAP else 0
+        )
+        if direction:
+            candle_index = int(test_indexes[cursor])
+            raw_return = close[candle_index + HORIZON] / close[candle_index] - 1.0
+            net_return = direction * raw_return - 0.0008  # estimated round-trip taker fees only
+            holdout_trades.append(net_return)
+            cursor += HORIZON
+        else:
+            cursor += 1
+    bt_wins = sum(1 for value in holdout_trades if value > 0)
+    bt_compound = float(np.prod([1.0 + value for value in holdout_trades])) if holdout_trades else 1.0
     # Refit only after the chronological holdout has been measured.
     model = RandomForestClassifier(**params)
     model.fit(X_labelled, y)
@@ -142,6 +164,10 @@ def train_and_predict(candles):
         "training_samples": int(len(X_labelled)),
         "validation_samples": int(len(X_labelled) - split),
         "validation_balanced_accuracy": round(score, 4),
+        "holdout_backtest_trades": len(holdout_trades),
+        "holdout_backtest_win_rate": round(bt_wins / len(holdout_trades), 4) if holdout_trades else None,
+        "holdout_backtest_compounded_return_percent": round((bt_compound - 1.0) * 100.0, 4),
+        "holdout_backtest_avg_net_return_percent": round(float(np.mean(holdout_trades)) * 100.0, 4) if holdout_trades else None,
         "probability_down": round(p_down, 4),
         "probability_hold": round(p_hold, 4),
         "probability_up": round(p_up, 4),
