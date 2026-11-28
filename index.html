@@ -18,7 +18,7 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <body><main>
 <header class="top"><div class="brand"><div class="logo">S</div><div><h1>SANJU AI FUTURES</h1><p>BINANCE FUTURES · PAPER TRADING TERMINAL</p></div></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
 <section class="card signal"><div><div class="k">CURRENT STRATEGY SIGNAL</div><div class="v" id="signal">—</div><div class="sub" id="market">BTCUSDT · 15m</div></div><span class="pill" id="mode">PAPER MODE</span></section>
-<h2>Live price graph</h2><section class="card"><div class="k">BTCUSDT · PRICE HISTORY FROM BOT RUNS</div><div class="chart-wrap"><canvas id="priceChart" aria-label="BTCUSDT price history chart"></canvas></div><div class="chart-meta"><span id="chartRange">Waiting for price history…</span><span>Live price feed · 1-second updates</span></div></section>
+<h2>Live price graph</h2><section class="card"><div class="k">BTCUSDT · LIVE BINANCE FUTURES MARKET FEED</div><div class="chart-wrap"><canvas id="priceChart" aria-label="BTCUSDT price history chart"></canvas></div><div class="chart-meta"><span id="chartRange">Waiting for price history…</span><span>Live price feed · 1-second updates</span></div></section>
 <h2>Market overview</h2><section class="grid">
 <div class="card"><div class="k">LAST PRICE</div><div class="v" id="price">—</div><div class="sub">USDT · Last closed candle</div></div>
 <div class="card"><div class="k">EMA 9</div><div class="v" id="ema9">—</div><div class="sub">Fast trend</div></div>
@@ -42,8 +42,8 @@ const base='https://raw.githubusercontent.com/sanju-codes/sanjuaitrades/main/';
 let livePoints=[],liveSocket=null,liveRetry=null;
 function connectLive(){
  try{
-  liveSocket=new WebSocket('wss://stream.binancefuture.com/ws/btcusdt@markPrice@1s');
-  liveSocket.onopen=()=>{document.getElementById('chartRange').textContent='LIVE · Binance Futures Testnet WebSocket';};
+  liveSocket=new WebSocket('wss://fstream.binance.com/ws/btcusdt@markPrice@1s');
+  liveSocket.onopen=()=>{document.getElementById('chartRange').textContent='LIVE · Binance Futures public market feed';};
   liveSocket.onmessage=(ev)=>{
    try{const d=JSON.parse(ev.data),price=Number(d.p);if(!Number.isFinite(price))return;
     livePoints.push({time:new Date(d.E||Date.now()).toISOString(),price});if(livePoints.length>300)livePoints.shift();
@@ -78,7 +78,7 @@ async function load(){
   document.getElementById('connection').textContent='CONNECTED';\n  if(!livePoints.length){livePoints=Array.isArray(s.price_history)?s.price_history.slice(-300):[];drawChart(livePoints);}
   const sig=s.last_signal||'NONE',signal=document.getElementById('signal');signal.textContent=sig;signal.style.color=sig==='LONG'?'#27d99a':sig==='SHORT'?'#ff667d':'#edf3ff';
   document.getElementById('market').textContent=(s.symbol||'BTCUSDT')+' · '+(s.interval||'15m');
-  document.getElementById('price').textContent=fmt(s.last_price);
+  if(!livePoints.length)document.getElementById('price').textContent=fmt(s.last_price);
   document.getElementById('ema9').textContent=fmt(s.ema9);
   document.getElementById('ema21').textContent=fmt(s.ema21);
   document.getElementById('rsi').textContent=fmt(s.rsi14);
