@@ -5,6 +5,7 @@ from decimal import Decimal, ROUND_DOWN
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+from ai_engine import get_ai_signal
 
 BASE = "https://demo-fapi.binance.com"
 SYMBOL = "BTCUSDT"
@@ -62,19 +63,8 @@ def rsi(values, period=14):
     return 100 - (100 / (1 + ratio))
 
 def get_signal():
-    rows = request("GET", "/fapi/v1/klines", {"symbol": SYMBOL, "interval": INTERVAL, "limit": 100})
-    closes = [float(row[4]) for row in rows[:-1]]  # closed candles only
-    if len(closes) < 65:
-        raise RuntimeError("Not enough closed candle data")
-    fast, slow = ema(closes[-40:], 9), ema(closes[-60:], 21)
-    prev_fast, prev_slow = ema(closes[-41:-1], 9), ema(closes[-61:-1], 21)
-    momentum = rsi(closes)
-    signal = "HOLD"
-    if prev_fast <= prev_slow and fast > slow and momentum < 70:
-        signal = "LONG"
-    elif prev_fast >= prev_slow and fast < slow and momentum > 30:
-        signal = "SHORT"
-    return signal, Decimal(str(closes[-1])), fast, slow, momentum
+    # Supervised ML model trains on recent closed 15m candles and predicts the next 3.
+    return get_ai_signal()
 
 def floor_step(value, step):
     value, step = Decimal(str(value)), Decimal(str(step))
@@ -85,7 +75,7 @@ def main():
         raise RuntimeError("Safety lock: DEMO_MODE must be exactly true")
     if not API_KEY or not API_SECRET:
         raise RuntimeError("Add BINANCE_DEMO_API_KEY and BINANCE_DEMO_API_SECRET in GitHub Actions Secrets")
-    signal, price, fast, slow, momentum = get_signal()
+    signal, price, fast, slow, momentum, ai_details = get_signal()
 
     # Refuse hedge mode: this bot deliberately supports one-way positions only.
     mode = request("GET", "/fapi/v1/positionSide/dual", signed=True)
@@ -97,11 +87,11 @@ def main():
     position_amt = Decimal(current["positionAmt"]) if current else Decimal("0")
     if position_amt != 0:
         note = f"Existing {position_amt} BTC position detected; no new entry. Protective orders remain exchange-side."
-        write_report(signal, price, fast, slow, momentum, note, "POSITION_OPEN")
+        write_report(signal, price, fast, slow, momentum, note, "POSITION_OPEN", ai_details)
         return
 
     if signal not in ("LONG", "SHORT"):
-        write_report(signal, price, fast, slow, momentum, "No crossover signal; no order placed.", "NO_TRADE")
+        write_report(signal, price, fast, slow, momentum, "AI model did not produce a sufficiently confident signal; no order placed.", "NO_TRADE", ai_details)
         return
 
     balances = request("GET", "/fapi/v2/balance", signed=True)
@@ -172,14 +162,15 @@ def main():
     note = (f"DEMO {signal} MARKET filled: {qty} BTC at ~{fill}. "
             f"Risk target 2% equity; 1% stop at {sl}; 2R take-profit at {tp}; "
             f"leverage {LEVERAGE}x. SL algoId={stop_order.get('algoId')}; TP algoId={take_order.get('algoId')}.")
-    write_report(signal, price, fast, slow, momentum, note, "ORDER_FILLED")
+    write_report(signal, price, fast, slow, momentum, note, "ORDER_FILLED", ai_details)
 
-def write_report(signal, price, fast, slow, momentum, note, status):
+def write_report(signal, price, fast, slow, momentum, note, status, ai_details):
     report = {
         "mode": "BINANCE_FUTURES_DEMO_ONLY", "symbol": SYMBOL, "interval": INTERVAL,
         "leverage": LEVERAGE, "risk_percent": 2, "stop_loss_percent": 1,
         "take_profit_r": 2, "signal": signal, "last_price": str(price),
         "ema9": fast, "ema21": slow, "rsi14": momentum,
+        "ai_model": ai_details,
         "status": status, "activity": note, "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     }
     with open("demo_state.json", "w", encoding="utf-8") as f:
