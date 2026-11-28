@@ -48,8 +48,10 @@ def collect_and_train():
     champion = _load(MODEL_PATH, None)
     candidate, report = train_candidate(candles, champion=champion)
     if report["candidate_approved"]:
+        candidate["version"] = int(champion.get("version", 0)) + 1 if champion else 1
         _save(MODEL_PATH, candidate)
-    report["status"] = "PROMOTED" if report["candidate_approved"] else "KEEP_EXISTING_CHAMPION"
+    report["model_version"] = candidate["version"] if report["candidate_approved"] else (champion.get("version") if champion else None)
+    report["status"] = "PROMOTED" if report["candidate_approved"] else ("KEEP_EXISTING_CHAMPION" if champion else "NO_APPROVED_MODEL")
     report["candles_stored"] = len(rows)
     report["training_schedule"] = "15m"
     report["symbol"] = "BTCUSDT"
