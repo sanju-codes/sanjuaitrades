@@ -43,7 +43,7 @@ let livePoints=[],liveSocket=null,liveRetry=null;
 function connectLive(){
  try{
   liveSocket=new WebSocket('wss://fstream.binance.com/ws/btcusdt@markPrice@1s');
-  liveSocket.onopen=()=>{document.getElementById('chartRange').textContent='LIVE · Binance Futures public market feed';};
+  liveSocket.onopen=()=>{document.getElementById('chartRange').textContent='LIVE · Binance Futures public market feed';document.getElementById('connection').textContent='LIVE';};
   liveSocket.onmessage=(ev)=>{
    try{const d=JSON.parse(ev.data),price=Number(d.p);if(!Number.isFinite(price))return;
     livePoints.push({time:new Date(d.E||Date.now()).toISOString(),price});if(livePoints.length>300)livePoints.shift();
@@ -51,9 +51,9 @@ function connectLive(){
     drawChart(livePoints);
    }catch(_){}
   };
-  liveSocket.onclose=()=>{document.getElementById('chartRange').textContent='Live feed disconnected · reconnecting…';if(!liveRetry)liveRetry=setTimeout(()=>{liveRetry=null;connectLive();},5000);};
+  liveSocket.onclose=()=>{document.getElementById('chartRange').textContent='Live feed disconnected · reconnecting…';document.getElementById('connection').textContent='RECONNECTING';if(!liveRetry)liveRetry=setTimeout(()=>{liveRetry=null;connectLive();},5000);};
   liveSocket.onerror=()=>{try{liveSocket.close();}catch(_){}};
- }catch(_){document.getElementById('chartRange').textContent='Live feed unavailable · showing saved bot history';}
+ }catch(_){document.getElementById('chartRange').textContent='Live feed unavailable · check network or Binance access';document.getElementById('connection').textContent='OFFLINE';}
 }
 const fmt=(n,d=2)=>Number.isFinite(Number(n))?Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 
