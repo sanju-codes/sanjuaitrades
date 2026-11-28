@@ -146,3 +146,34 @@ The ML model is experimental. A holdout score or simulated return does not estab
 - `test_ai_engine.py` — offline synthetic-data smoke test run by GitHub Actions
 
 The Demo workflow installs dependencies and runs the offline AI smoke test before it checks API secrets. If Demo API secrets are absent, it skips exchange trading and places no order.
+
+
+## Hybrid ML + Reinforcement Learning Engine
+
+The Demo workflow now has a hybrid decision path:
+
+1. **Supervised ML:** the existing RandomForest model estimates the next 3 closed 15-minute candle direction.
+2. **Reinforcement Learning:** a lightweight tabular Q-learning policy selects HOLD, LONG or SHORT using market-state buckets.
+3. **Agreement gate:** a new Demo entry is allowed only when the approved RL policy and supervised ML model agree on LONG or SHORT. Disagreement, missing policy or weak ML confidence means HOLD.
+4. **Independent risk guard:** the RL policy cannot change the fixed BTCUSDT symbol, 15m timeframe, 3x leverage, 2% risk sizing target, 1% stop-distance assumption or 2R take-profit.
+
+### Continuous training and automatic promotion
+
+- `continuous_trainer.py` collects closed Demo Futures candles every 15-minute workflow run and merges them into `rl_training_data.json` (up to 5,000 candles).
+- `rl_agent.py` trains a candidate Q-learning policy on the first 70% of the usable chronological sample and evaluates it on the final 30%.
+- Automatic promotion requires at least 10 holdout trades, at least +0.2% compounded holdout return, no more than 5% holdout drawdown, and performance better than the current champion when one exists.
+- A rejected candidate never replaces `rl_model.json`; the last approved champion remains. If no approved model exists, RL returns HOLD and no Demo entry is allowed.
+- `test_rl_engine.py` runs an offline synthetic-data smoke test.
+
+The RL holdout is a simplified candle-based simulation. It estimates round-trip fees but does not fully simulate funding, spread, slippage, order-book liquidity, stop execution, liquidation or exchange outages. Automatic promotion is an experimental model-selection gate, not proof of a durable trading edge. Keep the engine in Demo mode.
+
+### Hybrid engine files
+
+- `rl_agent.py` — Q-learning policy, evaluation and promotion gates
+- `continuous_trainer.py` — persistent candle collection and scheduled training
+- `rl_training_data.json` — accumulated closed-candle data
+- `rl_model.json` — last approved RL policy (created only after promotion)
+- `rl_training_report.json` — candidate validation and promotion decision
+- `test_rl_engine.py` — offline RL smoke test
+
+The 15-minute schedule uses GitHub Actions, which is not an always-on service and may be delayed. No live Binance API endpoint is included.
