@@ -36,6 +36,7 @@ def fetch_candles():
         "low": np.asarray([float(x[3]) for x in rows], dtype=float),
         "close": np.asarray([float(x[4]) for x in rows], dtype=float),
         "volume": np.asarray([float(x[5]) for x in rows], dtype=float),
+        "open_time": np.asarray([int(x[0]) for x in rows], dtype=np.int64),
     }
 
 def ema(values, period):
