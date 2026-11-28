@@ -87,3 +87,38 @@ GitHub Actions is a scheduled automation service, not an always-on trading serve
 ## License
 
 No license has been specified yet. All rights remain with the repository owner unless a license is added.
+
+
+## Binance Futures Demo Auto Trading (safe test mode)
+
+The separate `demo_bot.py` and `.github/workflows/demo-futures.yml` files add automatic **Binance USD-M Futures Demo Trading**. This does not change or replace the original paper simulator.
+
+### Fixed safety configuration
+
+- Environment: Binance Demo Trading API only (`https://demo-fapi.binance.com` is hard-coded)
+- Symbol / timeframe: BTCUSDT / 15m
+- Leverage: 3x
+- Risk sizing: 2% of available USDT balance per trade
+- Stop-loss sizing assumption: 1% price distance
+- Take-profit: 2R (2% price distance)
+- Schedule: GitHub Actions every 15 minutes, plus manual run
+- One-way position mode required; existing open position blocks new entries
+- If protective stop/target installation fails after entry, the bot attempts to close the demo position immediately
+- No live Binance endpoint or live-trading switch is provided in this demo executor
+
+**Important risk note:** the 2% figure is a sizing target based on a 1% stop distance, not a guaranteed maximum loss. Gaps, slippage, fees, execution delays, and exchange behavior can change the realized result. Demo trading is not proof of future profitability.
+
+### Connect Binance Demo API
+
+1. Sign in to Binance **Demo Trading** and create an API key from the Demo Trading API Management page. Do not use a live API key.
+2. In this GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add these two secrets:
+   - `BINANCE_DEMO_API_KEY`
+   - `BINANCE_DEMO_API_SECRET`
+4. Confirm Binance Demo Futures is in **One-way Mode**.
+5. Open **Actions → SANJU Binance Futures Demo Auto Trader → Run workflow**.
+6. Check the run logs and `demo_report.md`. Once configured, the workflow also runs every 15 minutes.
+
+Never put API credentials in source code, README, issues, or commits. Use a Demo Trading API key with Futures trading access only; disable withdrawals and any unrelated permissions. If credentials are missing, the bot stops without placing an order.
+
+The dashboard and original paper bot remain separate from this demo executor. The demo workflow updates `demo_state.json` and `demo_report.md`.
