@@ -141,6 +141,8 @@ def main():
     tp = fill * (Decimal("1") + STOP_FRACTION * REWARD_RISK if signal == "LONG" else Decimal("1") - STOP_FRACTION * REWARD_RISK)
     tick = Decimal(price_filter["tickSize"])
     sl, tp = floor_step(sl, tick), floor_step(tp, tick)
+    stop_order = None
+    take_order = None
     try:
         stop_order = request("POST", "/fapi/v1/algoOrder", {
             "algoType": "CONDITIONAL", "symbol": SYMBOL, "side": close_side,
@@ -153,7 +155,15 @@ def main():
             "workingType": "MARK_PRICE", "closePosition": "true"
         }, signed=True)
     except Exception:
-        # Fail-safe: if either protective order cannot be installed, immediately flatten.
+        # Remove any protection already installed before flattening the demo position.
+        for protective in (stop_order, take_order):
+            if protective and protective.get("algoId") is not None:
+                try:
+                    request("DELETE", "/fapi/v1/algoOrder", {
+                        "symbol": SYMBOL, "algoId": protective["algoId"]
+                    }, signed=True)
+                except Exception as cancel_error:
+                    print(f"WARNING: could not cancel protective algo order: {cancel_error}", file=sys.stderr)
         request("POST", "/fapi/v1/order", {
             "symbol": SYMBOL, "side": close_side, "type": "MARKET",
             "quantity": format(qty, "f"), "reduceOnly": "true"
