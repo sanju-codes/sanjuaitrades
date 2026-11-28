@@ -3,5 +3,13 @@
   "position": null,
   "trades": 0,
   "wins": 0,
-  "last_signal": "NONE"
+  "last_signal": "HOLD",
+  "last_price": 60090.5,
+  "ema9": 59942.53527957213,
+  "ema21": 59912.50708214616,
+  "rsi14": 70.03493013972023,
+  "symbol": "BTCUSDT",
+  "interval": "15m",
+  "last_activity": "No position change in the latest run.",
+  "updated_at": "2026-11-28T01:35:31.156637+00:00"
 }
