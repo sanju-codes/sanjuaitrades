@@ -28,7 +28,12 @@ jobs:
           DEMO_MODE: "true"
           BINANCE_DEMO_API_KEY: ${{ secrets.BINANCE_DEMO_API_KEY }}
           BINANCE_DEMO_API_SECRET: ${{ secrets.BINANCE_DEMO_API_SECRET }}
-        run: python demo_bot.py
+        run: |
+          if [ -z "$BINANCE_DEMO_API_KEY" ] || [ -z "$BINANCE_DEMO_API_SECRET" ]; then
+            echo "::notice::Demo API secrets are not configured yet. No order was placed."
+            exit 0
+          fi
+          python demo_bot.py
       - name: Save demo report
         if: always()
         run: |
