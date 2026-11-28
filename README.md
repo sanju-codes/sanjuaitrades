@@ -20,7 +20,7 @@ A lightweight Python bot that reads public BTCUSDT Futures candlestick data and 
 - **Reports:** saves the latest status to `latest_report.md`
 - **State:** stores the virtual balance and open position in `state.json`
 
-## Run the bot
+## Live web dashboard\n\nThe repository includes a dark dashboard at `index.html`. It reads the latest public paper-trading state from `state.json` and refreshes the page data every 60 seconds. The dashboard does not place orders and is not a tick-by-tick live trading terminal; the strategy still runs on the GitHub Actions schedule.\n\nAfter enabling GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**, the site is published at:\n\n`https://sanju-codes.github.io/sanjuaitrades/`\n\nThe `Deploy SANJU AI Futures Dashboard` workflow publishes the site. The first successful paper-bot run populates the dashboard with price and indicator values.\n\n## Run the bot
 
 1. Open the repository's **Actions** tab.
 2. Select **SANJU AI Futures Bot (Paper Trading)**.
@@ -36,8 +36,8 @@ GitHub scheduled workflows are not guaranteed to start at the exact minute. The 
 .
 ├── .github/
 │   └── workflows/
-│       └── paper-bot.yml   # Scheduled and manual workflow
-├── bot.py                 # Market data, indicators and simulation
+│       ├── paper-bot.yml   # Scheduled and manual workflow\n│       └── pages.yml       # Dashboard deployment
+├── bot.py                 # Market data, indicators and simulation\n├── index.html             # Live web dashboard
 ├── state.json             # Virtual account state
 ├── latest_report.md       # Latest generated report
 └── README.md
