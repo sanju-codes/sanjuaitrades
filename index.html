@@ -17,7 +17,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mute
 footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refresh{color:var(--blue)}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.twocol{grid-template-columns:1fr}}@media(max-width:380px){main{padding:20px 12px}.card{padding:14px}}
 </style></head>
 <body><main>
-<header class="top"><div class="brand"><div class="logo">S</div><div><h1>SANJU AI FUTURES</h1><p>BINANCE FUTURES · PAPER TRADING TERMINAL</p></div></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
+<header class="top"><div class="brand"><div class="logo">S</div><div><h1>SANJU AI FUTURES</h1><p>BINANCE FUTURES · PAPER + AI DEMO TERMINAL</p></div></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
 <section class="card signal"><div><div class="k">CURRENT STRATEGY SIGNAL</div><div class="v" id="signal">—</div><div class="sub" id="market">BTCUSDT · 15m</div></div><span class="pill" id="mode">PAPER MODE</span></section>
 <h2>Live price graph</h2><section class="card"><div class="k">BTCUSDT · LIVE BINANCE FUTURES MARKET FEED</div><div class="chart-wrap"><canvas id="priceChart" aria-label="BTCUSDT price history chart"></canvas></div><div class="chart-meta"><span id="chartRange">Waiting for price history…</span><span>Live price feed · 1-second updates</span></div></section>
 <h2>Market overview</h2><section class="grid">
@@ -32,11 +32,22 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <div class="card"><div class="k">WIN RATE</div><div class="v" id="winrate">0%</div><div class="sub" id="wins">0 winning trades</div></div>
 <div class="card"><div class="k">OPEN POSITION</div><div class="v" id="position">NONE</div><div class="sub" id="entry">No active paper position</div></div>
 </section>
+<h2>AI demo trading engine</h2><section class="grid">
+<div class="card"><div class="k">AI MODE</div><div class="v" id="aiMode">WAITING</div><div class="sub">Binance Futures Demo only</div></div>
+<div class="card"><div class="k">ML MODEL</div><div class="v" id="aiModel">—</div><div class="sub">Supervised learning</div></div>
+<div class="card"><div class="k">AI DECISION</div><div class="v" id="aiSignal">—</div><div class="sub">LONG / SHORT / HOLD</div></div>
+<div class="card"><div class="k">UP PROBABILITY</div><div class="v" id="aiUp">—</div><div class="sub">Model confidence</div></div>
+<div class="card"><div class="k">DOWN PROBABILITY</div><div class="v" id="aiDown">—</div><div class="sub">Model confidence</div></div>
+<div class="card"><div class="k">VALIDATION SCORE</div><div class="v" id="aiScore">—</div><div class="sub">Chronological balanced accuracy</div></div>
+<div class="card"><div class="k">HOLDOUT TRADES</div><div class="v" id="aiBacktest">—</div><div class="sub">Out-of-sample simulation</div></div>
+<div class="card"><div class="k">DEMO EXECUTION</div><div class="v" id="aiStatus">—</div><div class="sub" id="aiUpdated">Waiting for first AI run</div></div>
+</section>
+<section class="card" style="margin-top:12px"><div class="k">AI DECISION REASON</div><pre id="aiReason">Waiting for AI model report…</pre></section>
 <h2>Bot activity</h2><section class="twocol">
 <div class="card"><div class="k">LATEST RUN</div><div class="row"><span>Last update (UTC)</span><b id="updated">Waiting for first run</b></div><div class="row"><span>Data source</span><b>Binance Futures Testnet public data</b></div><div class="row"><span>Automation</span><b>GitHub Actions · 15 min</b></div><div class="row"><span>Execution</span><b>Simulation only</b></div></div>
 <div class="card"><div class="k">LATEST REPORT</div><pre id="activity">Waiting for the first successful bot run…</pre></div>
 </section>
-<footer>Educational paper-trading dashboard. No Binance account connection or real orders. Data refreshes automatically every 5 seconds; the bot strategy itself runs on its GitHub Actions schedule. Market data and simulation may be delayed. <span class="refresh" id="refreshed"></span><br><a href="https://github.com/sanju-codes/sanjuaitrades/actions" style="color:#8fb5ff">View workflow runs</a> · <a href="https://github.com/sanju-codes/sanjuaitrades" style="color:#8fb5ff">Source repository</a></footer>
+<footer>Educational dashboard: the original account panel is paper simulation; the separate AI executor is restricted to Binance Futures Demo Trading. No live trading is enabled. Dashboard data refreshes every 5 seconds; AI decisions run on the GitHub Actions schedule. <span class="refresh" id="refreshed"></span><br><a href="https://github.com/sanju-codes/sanjuaitrades/actions" style="color:#8fb5ff">View workflow runs</a> · <a href="https://github.com/sanju-codes/sanjuaitrades" style="color:#8fb5ff">Source repository</a></footer>
 </main>
 <script>
 const base='https://raw.githubusercontent.com/sanju-codes/sanjuaitrades/main/';
@@ -73,6 +84,27 @@ function drawChart(points){
  const last=vals[vals.length-1];ctx.fillStyle='#27d99a';ctx.beginPath();ctx.arc(right,y(last),3.5,0,Math.PI*2);ctx.fill();
  document.getElementById('chartRange').textContent=vals.length+' samples · '+min.toFixed(2)+' – '+max.toFixed(2)+' USDT';
 }
+async function loadDemo(){
+ try{
+  const r=await fetch(base+'demo_state.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('No AI demo report yet');
+  const d=await r.json(),m=d.ai_model||{};
+  document.getElementById('aiMode').textContent=d.mode==='BINANCE_FUTURES_DEMO_ONLY'?'DEMO':'—';
+  document.getElementById('aiModel').textContent=m.model||'—';
+  const sig=document.getElementById('aiSignal');sig.textContent=d.signal||'—';
+  sig.style.color=d.signal==='LONG'?'#27d99a':d.signal==='SHORT'?'#ff667d':'#edf3ff';
+  document.getElementById('aiUp').textContent=m.probability_up==null?'—':fmt(m.probability_up*100,1)+'%';
+  document.getElementById('aiDown').textContent=m.probability_down==null?'—':fmt(m.probability_down*100,1)+'%';
+  document.getElementById('aiScore').textContent=m.validation_balanced_accuracy==null?'—':fmt(m.validation_balanced_accuracy*100,1)+'%';
+  document.getElementById('aiBacktest').textContent=m.holdout_backtest_trades??'0';
+  document.getElementById('aiStatus').textContent=d.status||'—';
+  document.getElementById('aiUpdated').textContent=d.updated_at?new Date(d.updated_at).toLocaleString():'—';
+  document.getElementById('aiReason').textContent=(m.decision_reason||'No decision reason')+'\n'+(d.activity||'');
+ }catch(e){
+  document.getElementById('aiMode').textContent='NOT RUN';
+  document.getElementById('aiReason').textContent=e.message+' — add Demo API secrets and run the AI Demo workflow.';
+ }
+}
 async function load(){
  try{
   const r=await fetch(base+'state.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('State not available');const s=await r.json();
@@ -93,5 +125,5 @@ async function load(){
   document.getElementById('refreshed').textContent='Dashboard refreshed '+new Date().toLocaleTimeString();
  }catch(e){document.getElementById('connection').textContent='WAITING FOR BOT';document.getElementById('activity').textContent=e.message+' — run the paper trading workflow once.';document.getElementById('refreshed').textContent='Dashboard refresh '+new Date().toLocaleTimeString();}
 }
-connectLive();load();setInterval(load,5000);window.addEventListener('resize',()=>drawChart(livePoints));
+connectLive();load();loadDemo();setInterval(load,5000);setInterval(loadDemo,5000);window.addEventListener('resize',()=>drawChart(livePoints));
 </script></body></html>
