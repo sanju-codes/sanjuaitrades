@@ -34,7 +34,7 @@ footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refres
 <div class="card"><div class="k">LATEST RUN</div><div class="row"><span>Last update (UTC)</span><b id="updated">Waiting for first run</b></div><div class="row"><span>Data source</span><b>Binance Futures Testnet public data</b></div><div class="row"><span>Automation</span><b>GitHub Actions · 15 min</b></div><div class="row"><span>Execution</span><b>Simulation only</b></div></div>
 <div class="card"><div class="k">LATEST REPORT</div><pre id="activity">Waiting for the first successful bot run…</pre></div>
 </section>
-<footer>Educational paper-trading dashboard. No Binance account connection or real orders. Data refreshes automatically every 60 seconds; the bot strategy itself runs on its GitHub Actions schedule. Market data and simulation may be delayed. <span class="refresh" id="refreshed"></span><br><a href="https://github.com/sanju-codes/sanjuaitrades/actions" style="color:#8fb5ff">View workflow runs</a> · <a href="https://github.com/sanju-codes/sanjuaitrades" style="color:#8fb5ff">Source repository</a></footer>
+<footer>Educational paper-trading dashboard. No Binance account connection or real orders. Data refreshes automatically every 5 seconds; the bot strategy itself runs on its GitHub Actions schedule. Market data and simulation may be delayed. <span class="refresh" id="refreshed"></span><br><a href="https://github.com/sanju-codes/sanjuaitrades/actions" style="color:#8fb5ff">View workflow runs</a> · <a href="https://github.com/sanju-codes/sanjuaitrades" style="color:#8fb5ff">Source repository</a></footer>
 </main>
 <script>
 const base='https://raw.githubusercontent.com/sanju-codes/sanjuaitrades/main/';
@@ -58,5 +58,5 @@ async function load(){
   document.getElementById('refreshed').textContent='Dashboard refreshed '+new Date().toLocaleTimeString();
  }catch(e){document.getElementById('connection').textContent='WAITING FOR BOT';document.getElementById('activity').textContent=e.message+' — run the paper trading workflow once.';document.getElementById('refreshed').textContent='Dashboard refresh '+new Date().toLocaleTimeString();}
 }
-load();setInterval(load,60000);
+load();setInterval(load,5000);
 </script></body></html>
