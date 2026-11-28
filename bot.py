@@ -78,13 +78,13 @@ def main():
         notional = state["balance"] * 0.10
         qty = notional / price
         state["position"] = {"side": signal, "entry": price, "qty": qty}
-        state["balance"] -= notional * FEE_RATE
         events.append(f"Opened paper {signal} at {price:.2f}; notional {notional:.2f} USDT")
     state["last_signal"] = signal
     state["updated_at"] = datetime.now(timezone.utc).isoformat()
     save_state(state)
 
     pos = state.get("position")
+    activity = [f"- {e}" for e in events] if events else ["- No position change this run"]
     report = [
         "# SANJU AI Futures Bot — Paper Trading Report", "",
         f"- Updated (UTC): {state['updated_at']}",
@@ -95,7 +95,7 @@ def main():
         f"- Virtual balance: {state['balance']:.2f} USDT",
         f"- Closed trades: {state['trades']} | Wins: {state['wins']}",
         f"- Open paper position: {pos if pos else 'None'}", "",
-        "## Activity", *(f"- {e}" for e in events) if events else ["- No position change this run"], "",
+        "## Activity", *activity, "",
         "> Simulation only. No Binance account, API key, or real order is used. Results exclude funding, slippage, liquidation, and exact exchange execution effects."
     ]
     with open("latest_report.md", "w", encoding="utf-8") as f:
