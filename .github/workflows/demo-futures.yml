@@ -26,7 +26,9 @@ jobs:
       - name: Install ML dependencies
         run: pip install -r requirements-ai.txt
       - name: Validate Python syntax
-        run: python -m py_compile demo_bot.py ai_engine.py
+        run: python -m py_compile demo_bot.py ai_engine.py test_ai_engine.py
+      - name: Run offline AI engine smoke test
+        run: python test_ai_engine.py
       - name: Run DEMO-only Futures bot
         env:
           DEMO_MODE: "true"
