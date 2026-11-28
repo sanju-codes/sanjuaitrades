@@ -75,7 +75,8 @@ function drawChart(points){
 async function load(){
  try{
   const r=await fetch(base+'state.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('State not available');const s=await r.json();
-  document.getElementById('connection').textContent='CONNECTED';\n  if(!livePoints.length){livePoints=Array.isArray(s.price_history)?s.price_history.slice(-300):[];drawChart(livePoints);}
+  document.getElementById('connection').textContent='BOT DATA CONNECTED';
+  if(!livePoints.length){livePoints=Array.isArray(s.price_history)?s.price_history.slice(-300):[];drawChart(livePoints);}
   const sig=s.last_signal||'NONE',signal=document.getElementById('signal');signal.textContent=sig;signal.style.color=sig==='LONG'?'#27d99a':sig==='SHORT'?'#ff667d':'#edf3ff';
   document.getElementById('market').textContent=(s.symbol||'BTCUSDT')+' · '+(s.interval||'15m');
   if(!livePoints.length)document.getElementById('price').textContent=fmt(s.last_price);
