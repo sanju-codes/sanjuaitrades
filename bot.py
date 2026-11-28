@@ -81,6 +81,9 @@ def main():
         events.append(f"Opened paper {signal} at {price:.2f}; notional {notional:.2f} USDT")
     state["last_signal"] = signal
     state["last_price"] = price
+    history = state.get("price_history", [])
+    history.append({"time": datetime.now(timezone.utc).isoformat(), "price": price})
+    state["price_history"] = history[-200:]
     state["ema9"] = fast
     state["ema21"] = slow
     state["rsi14"] = momentum
