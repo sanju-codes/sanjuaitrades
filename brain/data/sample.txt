@@ -1,0 +1,15 @@
+QUBIT AI is an experimental independent artificial intelligence project.
+The first QUBIT Brain prototype is a small decoder-only Transformer language model.
+A Transformer learns patterns in sequences by using token embeddings, position embeddings, attention, and neural network layers.
+A token is a small unit of text. This prototype uses characters as tokens so that the training process is easy to inspect.
+During training, the model receives a sequence and learns to predict the next character.
+The training dataset must be legally obtained, documented, relevant, and checked for quality.
+Training loss measures how well the model predicts the next token on examples used for learning.
+Validation loss measures performance on held-out examples that were not used for gradient updates.
+A lower training loss alone does not prove that a model is intelligent or reliable.
+QUBIT AI must evaluate its answers, protect private information, and clearly communicate uncertainty.
+The long term plan is to experiment with open-weight foundation models, fine tuning, retrieval, memory, and safe tool use.
+A small prototype is not comparable to a large production language model.
+The project should begin with reproducible experiments and free compute where available.
+GitHub stores source code and configuration. Model checkpoints and private user files should be stored separately.
+QUBIT means a quantum-inspired project name. This software does not run on a quantum computer.
