@@ -15,7 +15,7 @@ const allowedModels = {
   openai: new Set(["gpt-4.1-mini", "gpt-4.1"])
 };
 
-const systemPrompt = `You are QUBIT AI, a helpful, accurate and thoughtful AI assistant. Answer clearly and directly. Match the user's language when practical. Be honest about uncertainty and never claim to have performed actions you did not perform. For medical, legal, financial or safety topics, provide careful general information and encourage qualified professional advice when appropriate.`;
+const recentRequests = new Map();\n\nfunction isRateLimited(request) {\n  const ip = request.headers.get("CF-Connecting-IP") || "unknown";\n  const now = Date.now();\n  const recent = (recentRequests.get(ip) || []).filter(time => now - time < 60_000);\n  if (recent.length >= 10) { recentRequests.set(ip, recent); return true; }\n  recent.push(now);\n  recentRequests.set(ip, recent);\n  if (recentRequests.size > 2000) {\n    for (const [key, times] of recentRequests) if (!times.some(time => now - time < 60_000)) recentRequests.delete(key);\n  }\n  return false;\n}\n\nconst systemPrompt = `You are QUBIT AI, a helpful, accurate and thoughtful AI assistant. Answer clearly and directly. Match the user's language when practical. Be honest about uncertainty and never claim to have performed actions you did not perform. For medical, legal, financial or safety topics, provide careful general information and encourage qualified professional advice when appropriate.`;
 
 export default {
   async fetch(request, env) {
