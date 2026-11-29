@@ -1,0 +1,22 @@
+name: QUBIT Brain Syntax Check
+
+on:
+  push:
+    paths:
+      - 'brain/**'
+      - '.github/workflows/qubit-brain-syntax.yml'
+  pull_request:
+    paths:
+      - 'brain/**'
+      - '.github/workflows/qubit-brain-syntax.yml'
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile Python files
+        run: python -m compileall -q brain
