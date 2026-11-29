@@ -2,103 +2,94 @@
 
 **Beyond Classical Intelligence.**
 
-QUBIT AI is a multi-provider AI assistant web app inspired by modern conversational AI products. The frontend is hosted on GitHub Pages and calls a Cloudflare Worker backend. Provider API keys stay on the backend and are never shipped to the browser.
+QUBIT AI is being developed as an independent AI platform with its own trainable neural-network brain. The long-term direction is to own the model, inference, memory, evaluation and training pipeline instead of depending on external AI APIs as the core intelligence.
 
-## Current MVP
+## Current status
 
-- Responsive dark quantum-inspired chat interface
-- Google Gemini and OpenAI provider selector
-- Conversation history saved in the browser
-- Multiple model choices
-- Voice input where the browser supports Web Speech API
-- Secure server-side provider API calls through Cloudflare Workers
-- GitHub Pages deployment on pushes to `main`
+- QUBIT AI web interface exists as an early MVP.
+- Phase 1 own-brain prototype has been added: a small decoder-only Transformer implemented in PyTorch.
+- Character tokenizer, sample training corpus, training/validation loop, checkpoint export and text generation are included.
+- A free Google Colab notebook is provided for a first experiment. Free GPU access is subject to availability and quotas.
+- The experimental brain is **not yet connected to the public web chat interface**.
 
-### Current limitations
+The Phase 1 model is an educational prototype, not a ChatGPT-class assistant. The tiny included corpus only verifies that the training pipeline works; it does not provide broad knowledge or reliable reasoning.
 
-This first version supports text conversations. Image understanding, PDF uploads, web search, voice output, account login, cloud-synced chat history and streaming responses are not implemented yet. Chat history is stored locally in the user's browser. QUBIT AI is an application that calls existing AI models; it is not a newly trained foundation model or a quantum computer.
+## Phase 1: run the QUBIT Brain
 
-## Architecture
+### Easiest route: Google Colab
 
-```text
-Browser
-  └── GitHub Pages (index.html)
-        └── HTTPS request to Cloudflare Worker
-              ├── Gemini API (GEMINI_API_KEY)
-              └── OpenAI API (OPENAI_API_KEY)
+1. Open the notebook: [QUBIT Brain — Free Colab](https://colab.research.google.com/github/sanju-codes/sanjuaitrades/blob/main/notebooks/QUBIT_Brain_Free_Colab.ipynb).
+2. In Colab, select **Runtime → Change runtime type → T4 GPU** if a free GPU is offered. GPU availability and quotas are not guaranteed.
+3. Run the notebook cells from top to bottom.
+4. The training cell creates a checkpoint under `brain/artifacts/` in the Colab runtime.
+5. The final cell generates sample text from that checkpoint.
+
+### Run locally (CPU or CUDA)
+
+Install Python 3.10+ and PyTorch, then run:
+
+```bash
+pip install -r requirements-brain.txt
+python -m brain.train --steps 10
+python -m brain.generate --prompt "QUBIT AI" --tokens 80
 ```
 
-## 1. Publish the website with GitHub Pages
+A CPU run may be slow. Lower model dimensions, sequence length and batch size in `brain/config.json` if memory is limited.
 
-1. Open this repository: https://github.com/sanju-codes/sanjuaitrades
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, select **GitHub Actions** as the source.
-4. The `Deploy QUBIT AI website` workflow will publish the site after a push to `main`.
-5. Website URL: https://sanju-codes.github.io/sanjuaitrades/
-
-If Pages has already been enabled for this repository, the next successful workflow run should publish the new QUBIT AI interface.
-
-## 2. Deploy the backend on Cloudflare Workers
-
-The GitHub Pages website cannot safely store provider API keys. Deploy `worker.js` as a Cloudflare Worker.
-
-1. Sign in to https://dash.cloudflare.com/ and open **Workers & Pages**.
-2. Choose **Create application → Create Worker**.
-3. Name it `qubit-ai-api` and deploy the starter Worker.
-4. Open the Worker editor and replace its code with the complete contents of this repository's `worker.js`. Save and deploy.
-5. Open the Worker **Settings → Variables and Secrets**.
-6. Add at least one provider key as an encrypted secret:
-   - `GEMINI_API_KEY` — Google AI Studio API key
-   - `OPENAI_API_KEY` — OpenAI API key
-7. Copy the Worker URL. It will look similar to `https://qubit-ai-api.<your-subdomain>.workers.dev`.
-8. Open QUBIT AI, choose **AI connection settings**, paste the Worker URL and save.
-9. Select the provider whose secret you configured and send a test message.
-
-The Worker health endpoint is `https://YOUR-WORKER-URL/health`. It should return JSON with `"ok": true`.
-
-Provider API usage may cost money and is subject to each provider's account, model availability, quotas and pricing. GitHub Pages and Cloudflare Workers may have free tiers, but free quotas and terms can change.
-
-## 3. Model choices
-
-| Provider | Model |
-|---|---|
-| Google Gemini | `gemini-2.5-flash` |
-| Google Gemini | `gemini-2.5-pro` |
-| OpenAI | `gpt-4.1-mini` |
-| OpenAI | `gpt-4.1` |
-
-Model access depends on the provider account and current API availability. If a model is unavailable to your account, choose another model in the interface or update the allowlist in `worker.js`.
-
-## Security checklist before public launch
-
-- Never put provider API keys in `index.html`, GitHub files, browser storage, screenshots, issues or chat messages.
-- Store keys only as encrypted Cloudflare Worker secrets.
-- Set up Cloudflare rate limiting / abuse protection for `/api/chat` before sharing the public website. The Worker validates request size and message format but this starter version does not include account authentication or persistent per-user quotas.
-- Monitor provider usage and configure billing limits/alerts where available.
-- Rotate any key that has ever been committed or exposed.
-- Do not use an unrestricted provider key with a public endpoint.
-
-## Repository structure
+## Phase 1 repository structure
 
 ```text
-.
-├── index.html                    # QUBIT AI chat interface
-├── worker.js                     # Server-side Gemini/OpenAI API proxy
-├── README.md
-└── .github/
-    └── workflows/
-        └── pages.yml             # GitHub Pages deployment
+brain/
+  model.py             # causal decoder-only Transformer
+  tokenizer.py         # simple character tokenizer
+  train.py             # training, validation and checkpoint saving
+  generate.py          # sample text generation
+  config.json          # model and training configuration
+  data/sample.txt      # tiny demo corpus
+  artifacts/           # local model outputs (git-ignored)
+docs/
+  QUBIT_BRAIN_PHASE1.md
+notebooks/
+  QUBIT_Brain_Free_Colab.ipynb
+requirements-brain.txt
 ```
 
-## Development roadmap
+## Architecture direction
 
-1. Text chat with multiple model providers — **MVP**
-2. Streaming responses and improved Markdown rendering
-3. Image upload and vision models
-4. PDF/document upload and analysis
-5. Web search with source citations
-6. Voice conversations and text-to-speech
-7. Optional accounts and encrypted cloud-synced history
+1. **QUBIT Foundation Model:** own model weights and tokenizer; begin with a small Transformer, then evaluate suitable open-weight base models for larger-scale fine-tuning.
+2. **QUBIT Inference:** serve the selected model on compute that we control.
+3. **QUBIT Memory:** separate conversation memory and retrieval knowledge base, with privacy controls.
+4. **QUBIT Learning:** curated datasets, supervised fine-tuning, evaluation and versioned checkpoints.
+5. **QUBIT Tools:** search, code execution and document workflows with explicit permissions and sandboxing.
+
+## Free compute reality
+
+GitHub stores source code and runs lightweight syntax checks; it is not a persistent GPU training server. Google Colab's free GPU is best-effort and may be unavailable or time-limited. For larger models or always-on inference, a dedicated GPU server will eventually be needed. Do not commit model checkpoints, private datasets, user uploads, secrets or personal conversations to Git.
+
+## Data and safety rules
+
+- Use only datasets with documented legal permission and licensing.
+- Never automatically train on raw user conversations. Require explicit consent, privacy filtering, human review and evaluation.
+- Keep model checkpoints in `brain/artifacts/` or private model storage; this path is git-ignored.
+- Track dataset source, license, collection date, filtering and preprocessing for every future training dataset.
+- Evaluate a new model before promoting it to production; keep rollback checkpoints.
+
+## Phase 1 limitations
+
+- Character-level tokenization is inefficient.
+- The included corpus is intentionally tiny and repetitive.
+- Output quality will be poor and may be incoherent.
+- No instruction tuning, retrieval, multimodal model, distributed training or production inference service is included yet.
+- The own-brain prototype is not currently wired into the website chat UI.
+
+## Next milestones
+
+1. Run and validate the Phase 1 training pipeline.
+2. Add a subword tokenizer and licensed, curated training data.
+3. Add evaluation benchmarks and reproducible experiment tracking.
+4. Fine-tune a suitable open-weight model using free/available GPU compute where possible.
+5. Build a model-serving API and connect it to the QUBIT website.
+6. Add memory, retrieval, tools and multimodal capabilities.
 
 ## License
 
