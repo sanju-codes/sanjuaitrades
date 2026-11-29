@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# QUBIT model artifacts and datasets
+brain/artifacts/
+brain/checkpoints/
+*.pt
+*.pth
+*.safetensors
+
+# Local secrets
+.env
+.env.*
+!.env.example
