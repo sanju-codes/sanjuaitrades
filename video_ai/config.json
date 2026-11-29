@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "mode": "development",
+  "storage": {
+    "backend": "local",
+    "upload_dir": "video_ai_data/uploads",
+    "output_dir": "video_ai_data/outputs",
+    "temporary_dir": "video_ai_data/tmp",
+    "max_upload_mb": 250,
+    "max_duration_seconds": 600
+  },
+  "processing": {
+    "ffmpeg_binary": "ffmpeg",
+    "ffprobe_binary": "ffprobe",
+    "thumbnail_count": 6,
+    "frame_sampling_fps": 1,
+    "max_frames_per_analysis": 120
+  },
+  "models": {
+    "understanding": {
+      "provider": "disabled",
+      "model_id": null
+    },
+    "generation": {
+      "provider": "disabled",
+      "model_id": null
+    },
+    "speech_to_text": {
+      "provider": "disabled",
+      "model_id": null
+    },
+    "text_to_speech": {
+      "provider": "disabled",
+      "model_id": null
+    }
+  },
+  "safety": {
+    "require_user_ownership": true,
+    "allow_training_on_uploads": false,
+    "delete_temporary_files_after_job": true
+  }
+}
