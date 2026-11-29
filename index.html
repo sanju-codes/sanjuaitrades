@@ -2,147 +2,64 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18"><title>SANJU AI Futures — Dashboard</title>
+<meta name="theme-color" content="#080b14"><meta name="description" content="QUBIT AI — an advanced AI assistant.">
+<title>QUBIT AI — Beyond Classical Intelligence</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111a2a;--line:#22314a;--muted:#8ea0bb;--text:#edf3ff;--green:#27d99a;--red:#ff667d;--blue:#76a9ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3151 0,transparent 55%),var(--bg);color:var(--text);font:15px Inter,system-ui,Segoe UI,sans-serif}
-main{max-width:1120px;margin:auto;padding:28px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5d8dff,#8a5cff);display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 28px #426aff55}.brand h1{font-size:19px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.status{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 10px var(--green)}
-.chart-wrap{height:280px;position:relative;margin-top:14px}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:26px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#141f32,#0f1726);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.k{font-size:12px;color:var(--muted)}.v{font-size:clamp(21px,4vw,30px);font-weight:750;margin-top:10px;letter-spacing:-.7px;overflow-wrap:anywhere}.sub{font-size:12px;color:var(--muted);margin-top:7px}
-.signal{display:flex;align-items:center;justify-content:space-between;gap:20px}.signal .v{font-size:36px}.pill{border-radius:99px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:.7px;background:#24324a;color:#c4d3ed}.long{color:var(--green);background:#123b34}.short{color:var(--red);background:#451e2b}
-.twocol{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #22314a;font-size:13px;gap:12px}.row:last-child{border:0}.row span:first-child{color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word;color:#c5d3e9;font:13px/1.7 ui-monospace,monospace;margin:8px 0 0}
-footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.7}.refresh{color:var(--blue)}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.twocol{grid-template-columns:1fr}}@media(max-width:380px){main{padding:20px 12px}.card{padding:14px}}
+:root{color-scheme:dark;--bg:#080b14;--panel:#101827;--panel2:#151f31;--line:#26344b;--text:#edf3ff;--muted:#8b9bb5;--cyan:#63e5ff;--violet:#9a7bff;--green:#43d9a3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#1a3150 0,transparent 48%),var(--bg);color:var(--text);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.app{height:100dvh;display:grid;grid-template-columns:270px 1fr;max-width:1600px;margin:auto}
+.sidebar{background:#0b111e;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 5px 16px}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),#6876ff 58%,var(--violet));display:grid;place-items:center;color:#07101d;font-weight:950;font-size:19px;box-shadow:0 0 25px #5edfff30}.brandname{font-size:17px;font-weight:850;letter-spacing:1.2px}.brandtag{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.newchat{border:1px solid #38506d;background:linear-gradient(110deg,#172c43,#1a2340);padding:12px 13px;border-radius:12px;text-align:left;font-weight:650}.newchat:hover{border-color:var(--cyan)}
+.side-label{font-size:10px;color:#6e809d;letter-spacing:1.6px;font-weight:800;padding:8px 7px 0}.history{overflow:auto;display:flex;flex-direction:column;gap:5px}.history button{border:0;background:transparent;text-align:left;padding:10px;border-radius:9px;color:#aebbd0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history button:hover,.history button.active{background:#172337;color:#fff}.sidebottom{margin-top:auto;display:grid;gap:9px}.providerbadge{font-size:11px;color:var(--muted);padding:10px;border:1px solid var(--line);border-radius:10px;line-height:1.6}.settingsbtn{border:1px solid var(--line);background:#111a29;border-radius:10px;padding:10px;text-align:left;font-size:12px}
+.main{min-width:0;display:flex;flex-direction:column;height:100dvh}.topbar{height:64px;border-bottom:1px solid #1d2a3d;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}.modelwrap{display:flex;align-items:center;gap:10px}.modelwrap label{font-size:12px;color:var(--muted)}select{background:#121d2d;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none;max-width:190px}.topright{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.pulse{width:7px;height:7px;border-radius:50%;background:#6d7d95}.pulse.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+.chat{flex:1;overflow-y:auto;padding:30px 18px 22px;scroll-behavior:smooth}.chatinner{max-width:850px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}.welcome{margin:auto auto 0;text-align:center;padding:36px 0 30px}.orb{width:76px;height:76px;border-radius:25px;margin:0 auto 22px;background:radial-gradient(circle at 30% 25%,#b8f7ff,#63c7ff 25%,#596cff 58%,#171c42 80%);box-shadow:0 0 55px #4f9dff45;position:relative;transform:rotate(45deg)}.orb:after{content:"";position:absolute;inset:13px;border:1px solid #d8f7ffb0;border-radius:12px}.welcome h1{font-size:clamp(27px,5vw,42px);letter-spacing:-1.5px;margin:0 0 10px}.gradient{background:linear-gradient(90deg,#80f0ff,#a58aff);-webkit-background-clip:text;background-clip:text;color:transparent}.welcome p{color:var(--muted);font-size:14px;max-width:490px;line-height:1.7;margin:0 auto}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:660px;width:100%;margin:26px auto 0}.suggestion{background:#111b2b;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left;font-size:12px;color:#c6d4e9;line-height:1.5}.suggestion:hover{border-color:#5c91bd;background:#14243a}.suggestion b{display:block;color:#fff;margin-bottom:4px;font-size:12px}
+.messages{display:flex;flex-direction:column;gap:23px;padding-bottom:22px}.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}.avatar{width:30px;height:30px;border-radius:10px;background:#1c2a40;display:grid;place-items:center;font-size:12px;font-weight:800;color:#9bcfff}.msg.assistant .avatar{background:linear-gradient(140deg,#63e5ff,#8e76ff);color:#07101d}.bubble{font-size:14px;line-height:1.75;color:#dce6f5;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px}.msg.user .bubble{background:#142137;border:1px solid #263d5a;border-radius:14px;padding:11px 14px;color:#f4f7ff}.bubble.error{color:#ff9ba8}.typing{color:var(--muted);font-size:12px}
+.composer-area{padding:10px 18px 18px}.composerwrap{max-width:850px;margin:auto}.composer{display:flex;align-items:flex-end;gap:9px;padding:10px;background:#111b2b;border:1px solid #34445e;border-radius:17px;box-shadow:0 12px 45px #0004}.composer:focus-within{border-color:#6b9fca;box-shadow:0 0 0 3px #5ba8e51a}.composer textarea{flex:1;resize:none;max-height:180px;min-height:27px;background:transparent;border:0;outline:0;color:var(--text);padding:5px 4px;line-height:1.5;font-size:14px}.composer textarea::placeholder{color:#73849f}.iconbtn{width:36px;height:36px;border:0;border-radius:11px;background:#1c2b40;color:#c6d8ed;display:grid;place-items:center;flex-shrink:0}.iconbtn:hover{background:#2a3c57}.send{background:linear-gradient(135deg,#6de7f4,#8e80ff);color:#07101d;font-weight:900}.send:disabled{opacity:.35;cursor:not-allowed}.hint{text-align:center;color:#697a94;font-size:10px;margin-top:9px}
+.overlay{position:fixed;inset:0;background:#030711c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.overlay.show{display:flex}.modal{width:min(480px,100%);background:#101a2a;border:1px solid #30415c;border-radius:18px;padding:22px;box-shadow:0 25px 100px #0009}.modal h2{margin:0 0 7px;font-size:19px}.modal p{color:var(--muted);font-size:12px;line-height:1.6}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:11px;color:#aab9cf}.field input{width:100%;background:#091321;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;outline:0}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.modalactions button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#17243a}.modalactions .save{background:#c5f5ff;color:#08121e;border:0;font-weight:800}
+.mobilemenu{display:none;border:0;background:transparent;font-size:20px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:270px;transform:translateX(-102%);transition:transform .2s;box-shadow:20px 0 50px #0008}.sidebar.open{transform:translateX(0)}.mobilemenu{display:block}.topbar{padding:0 13px}.topright{display:none}.chat{padding:20px 13px}.composer-area{padding:8px 12px 13px}.suggestions{grid-template-columns:1fr}.welcome{padding-top:20px}.modelwrap{gap:6px}.modelwrap label{display:none}select{max-width:150px}.brand{padding-bottom:10px}}
 </style></head>
-<body><main>
-<header class="top"><div class="brand"><div class="logo">S</div><div><h1>SANJU AI FUTURES</h1><p>BINANCE FUTURES · PAPER + AI DEMO TERMINAL</p></div></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
-<section class="card signal"><div><div class="k">CURRENT STRATEGY SIGNAL</div><div class="v" id="signal">—</div><div class="sub" id="market">BTCUSDT · 15m</div></div><span class="pill" id="mode">PAPER MODE</span></section>
-<h2>Live price graph</h2><section class="card"><div class="k">BTCUSDT · LIVE BINANCE FUTURES MARKET FEED</div><div class="chart-wrap"><canvas id="priceChart" aria-label="BTCUSDT price history chart"></canvas></div><div class="chart-meta"><span id="chartRange">Waiting for price history…</span><span>Live price feed · 1-second updates</span></div></section>
-<h2>Market overview</h2><section class="grid">
-<div class="card"><div class="k">LAST PRICE</div><div class="v" id="price">—</div><div class="sub">USDT · Last closed candle</div></div>
-<div class="card"><div class="k">EMA 9</div><div class="v" id="ema9">—</div><div class="sub">Fast trend</div></div>
-<div class="card"><div class="k">EMA 21</div><div class="v" id="ema21">—</div><div class="sub">Slow trend</div></div>
-<div class="card"><div class="k">RSI 14</div><div class="v" id="rsi">—</div><div class="sub">Momentum indicator</div></div>
-</section>
-<h2>Virtual account</h2><section class="grid">
-<div class="card"><div class="k">VIRTUAL BALANCE</div><div class="v" id="balance">$1,000.00</div><div class="sub">Starting balance: 1,000 USDT</div></div>
-<div class="card"><div class="k">CLOSED TRADES</div><div class="v" id="trades">0</div><div class="sub">Completed simulations</div></div>
-<div class="card"><div class="k">WIN RATE</div><div class="v" id="winrate">0%</div><div class="sub" id="wins">0 winning trades</div></div>
-<div class="card"><div class="k">OPEN POSITION</div><div class="v" id="position">NONE</div><div class="sub" id="entry">No active paper position</div></div>
-</section>
-<h2>AI demo trading engine</h2><section class="grid">
-<div class="card"><div class="k">AI MODE</div><div class="v" id="aiMode">WAITING</div><div class="sub">Binance Futures Demo only</div></div>
-<div class="card"><div class="k">ML MODEL</div><div class="v" id="aiModel">—</div><div class="sub">Supervised learning</div></div>
-<div class="card"><div class="k">AI DECISION</div><div class="v" id="aiSignal">—</div><div class="sub">LONG / SHORT / HOLD</div></div>
-<div class="card"><div class="k">UP PROBABILITY</div><div class="v" id="aiUp">—</div><div class="sub">Model confidence</div></div>
-<div class="card"><div class="k">DOWN PROBABILITY</div><div class="v" id="aiDown">—</div><div class="sub">Model confidence</div></div>
-<div class="card"><div class="k">VALIDATION SCORE</div><div class="v" id="aiScore">—</div><div class="sub">Chronological balanced accuracy</div></div>
-<div class="card"><div class="k">HOLDOUT TRADES</div><div class="v" id="aiBacktest">—</div><div class="sub">Out-of-sample simulation</div></div>
-<div class="card"><div class="k">DEMO EXECUTION</div><div class="v" id="aiStatus">—</div><div class="sub" id="aiUpdated">Waiting for first AI run</div></div>
-<div class="card"><div class="k">RL POLICY</div><div class="v" id="rlStatus">—</div><div class="sub">Approved Q-learning model</div></div>
-<div class="card"><div class="k">RL ACTION</div><div class="v" id="rlAction">HOLD</div><div class="sub">Must agree with ML</div></div>
-<div class="card"><div class="k">TRAINING DATA</div><div class="v" id="rlCandles">—</div><div class="sub">Stored 15m candles</div></div>
-<div class="card"><div class="k">AUTO PROMOTION</div><div class="v" id="rlPromotion">—</div><div class="sub">Candidate validation result</div></div>
-</section>
-<section class="card" style="margin-top:12px"><div class="k">AI DECISION REASON</div><pre id="aiReason">Waiting for AI model report…</pre></section>
-<h2>Bot activity</h2><section class="twocol">
-<div class="card"><div class="k">LATEST RUN</div><div class="row"><span>Last update (UTC)</span><b id="updated">Waiting for first run</b></div><div class="row"><span>Data source</span><b>Binance Futures Testnet public data</b></div><div class="row"><span>Automation</span><b>GitHub Actions · 15 min</b></div><div class="row"><span>Execution</span><b>Simulation only</b></div></div>
-<div class="card"><div class="k">LATEST REPORT</div><pre id="activity">Waiting for the first successful bot run…</pre></div>
-</section>
-<footer>Educational dashboard: the original account panel is paper simulation; the separate AI executor is restricted to Binance Futures Demo Trading. No live trading is enabled. Dashboard data refreshes every 5 seconds; AI decisions run on the GitHub Actions schedule. <span class="refresh" id="refreshed"></span><br><a href="https://github.com/sanju-codes/sanjuaitrades/actions" style="color:#8fb5ff">View workflow runs</a> · <a href="https://github.com/sanju-codes/sanjuaitrades" style="color:#8fb5ff">Source repository</a></footer>
-</main>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brandmark">Q</div><div><div class="brandname">QUBIT AI</div><div class="brandtag">BEYOND CLASSICAL INTELLIGENCE</div></div></div>
+ <button class="newchat" id="newChat">＋ &nbsp; New conversation</button>
+ <div class="side-label">RECENT CONVERSATIONS</div><div class="history" id="history"></div>
+ <div class="sidebottom"><div class="providerbadge">✦ Multi-model assistant<br><span id="providerStatus">Connect your AI backend in settings.</span></div><button class="settingsbtn" id="openSettings">⚙ &nbsp; AI connection settings</button></div>
+</aside>
+<section class="main">
+ <header class="topbar"><div class="modelwrap"><button class="mobilemenu" id="mobileMenu" aria-label="Open menu">☰</button><label for="provider">ENGINE</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option></select></div><div class="topright"><span class="pulse" id="statusDot"></span><span id="statusText">Backend not connected</span></div></header>
+ <div class="chat" id="chat"><div class="chatinner"><section class="welcome" id="welcome"><div class="orb"></div><h1>Meet <span class="gradient">QUBIT AI</span></h1><p>An intelligent workspace for ideas, learning, research and creation. Ask anything and explore what's possible.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain quantum computing in simple terms."><b>⚛ Explore quantum science</b>Understand complex ideas, simply.</button><button class="suggestion" data-prompt="Help me build a practical project step by step."><b>⌘ Build something</b>Turn an idea into a working plan.</button><button class="suggestion" data-prompt="Compare the latest approaches to artificial intelligence."><b>◈ Research a topic</b>Compare ideas and approaches.</button><button class="suggestion" data-prompt="Teach me Python with a beginner-friendly example."><b>⌁ Learn a skill</b>Get clear explanations and examples.</button></div></section><div class="messages" id="messages"></div></div></div>
+ <div class="composer-area"><div class="composerwrap"><form class="composer" id="chatForm"><button class="iconbtn" type="button" id="voice" title="Voice input" aria-label="Voice input">🎙</button><textarea id="prompt" rows="1" placeholder="Message QUBIT AI…" aria-label="Message QUBIT AI"></textarea><button class="iconbtn send" id="send" type="submit" title="Send message" aria-label="Send message">↑</button></form><div class="hint">QUBIT AI can make mistakes. Verify important information. Your AI API key stays on the backend.</div></div></div>
+</section></div>
+<div class="overlay" id="settings"><div class="modal"><h2>Connect QUBIT AI</h2><p>Enter your Cloudflare Worker endpoint. API keys must be stored as Worker secrets, never in this website.</p><div class="field"><label for="endpoint">BACKEND URL</label><input id="endpoint" type="url" placeholder="https://your-worker.your-subdomain.workers.dev"></div><p>Required backend secrets: <b>GEMINI_API_KEY</b> and/or <b>OPENAI_API_KEY</b>. The selected provider must have its key configured.</p><div class="modalactions"><button id="cancelSettings">Cancel</button><button class="save" id="saveSettings">Save connection</button></div></div></div>
 <script>
-const base='https://raw.githubusercontent.com/sanju-codes/sanjuaitrades/main/';
-let livePoints=[],liveSocket=null,liveRetry=null;
-function connectLive(){
- try{
-  liveSocket=new WebSocket('wss://fstream.binance.com/ws/btcusdt@markPrice@1s');
-  liveSocket.onopen=()=>{document.getElementById('chartRange').textContent='LIVE · Binance Futures public market feed';document.getElementById('connection').textContent='LIVE';};
-  liveSocket.onmessage=(ev)=>{
-   try{const d=JSON.parse(ev.data),price=Number(d.p);if(!Number.isFinite(price))return;
-    livePoints.push({time:new Date(d.E||Date.now()).toISOString(),price});if(livePoints.length>300)livePoints.shift();
-    document.getElementById('price').textContent=fmt(price);
-    drawChart(livePoints);
-   }catch(_){}
-  };
-  liveSocket.onclose=()=>{document.getElementById('chartRange').textContent='Live feed disconnected · reconnecting…';document.getElementById('connection').textContent='RECONNECTING';if(!liveRetry)liveRetry=setTimeout(()=>{liveRetry=null;connectLive();},5000);};
-  liveSocket.onerror=()=>{try{liveSocket.close();}catch(_){}};
- }catch(_){document.getElementById('chartRange').textContent='Live feed unavailable · check network or Binance access';document.getElementById('connection').textContent='OFFLINE';}
+const $=id=>document.getElementById(id);const STORE='qubit-ai-v1';let chats=[],activeId=null,busy=false;
+const defaultModels={gemini:[['gemini-2.5-flash','Gemini 2.5 Flash'],['gemini-2.5-pro','Gemini 2.5 Pro']],openai:[['gpt-4.1-mini','GPT-4.1 mini'],['gpt-4.1','GPT-4.1']]};
+function loadStore(){try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');chats=Array.isArray(s.chats)?s.chats:[];activeId=s.activeId||null;$('endpoint').value=s.endpoint||'';$('provider').value=s.provider||'gemini';}catch(_){chats=[];}renderHistory();setModels();if(activeId&&chats.some(c=>c.id===activeId))renderChat();else showWelcome();updateStatus();}
+function saveStore(){localStorage.setItem(STORE,JSON.stringify({chats,activeId,endpoint:$('endpoint').value.trim(),provider:$('provider').value}));}
+function current(){return chats.find(c=>c.id===activeId);}
+function showWelcome(){$('welcome').style.display='block';$('messages').innerHTML='';}
+function renderChat(){const c=current();if(!c){showWelcome();return;}$('welcome').style.display='none';$('messages').innerHTML='';c.messages.forEach(m=>addBubble(m.role,m.content));scrollBottom();}
+function addBubble(role,content){const row=document.createElement('div');row.className='msg '+(role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'YOU':'Q';const b=document.createElement('div');b.className='bubble';b.textContent=content;row.append(av,b);$('messages').append(row);return b;}
+function renderHistory(){$('history').innerHTML='';[...chats].reverse().forEach(c=>{const b=document.createElement('button');b.textContent=c.title||'New conversation';b.className=c.id===activeId?'active':'';b.onclick=()=>{activeId=c.id;renderChat();renderHistory();saveStore();};$('history').append(b);});}
+function setModels(){const p=$('provider').value;const select=$('model');select.innerHTML='';defaultModels[p].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o);});}
+function updateStatus(){const ok=!!$('endpoint').value.trim();$('statusDot').classList.toggle('ok',ok);$('statusText').textContent=ok?'Backend URL saved':'Backend not connected';$('providerStatus').textContent=ok?'Backend endpoint configured.':'Connect your AI backend in settings.';}
+function scrollBottom(){$('chat').scrollTop=$('chat').scrollHeight;}
+function newChat(){activeId=null;showWelcome();renderHistory();saveStore();}
+async function sendMessage(text){text=text.trim();if(!text||busy)return;const endpoint=$('endpoint').value.trim();if(!endpoint){$('settings').classList.add('show');return;}
+ let c=current();if(!c){c={id:crypto.randomUUID(),title:text.slice(0,48),messages:[]};chats.push(c);activeId=c.id;}
+ c.messages.push({role:'user',content:text});$('welcome').style.display='none';addBubble('user',text);const reply=addBubble('assistant','Thinking…');reply.classList.add('typing');busy=true;$('send').disabled=true;renderHistory();saveStore();scrollBottom();
+ try{const payload={provider:$('provider').value,model:$('model').value,messages:c.messages.slice(-30).map(m=>({role:m.role,content:m.content}))};const res=await fetch(endpoint.replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Backend request failed ('+res.status+')');if(typeof data.reply!=='string')throw new Error('The backend returned an invalid response.');reply.classList.remove('typing');reply.textContent=data.reply;c.messages.push({role:'assistant',content:data.reply});}
+ catch(e){reply.classList.remove('typing');reply.classList.add('error');reply.textContent='Connection error: '+e.message+'\n\nCheck your Worker URL, provider API secret and backend deployment.';}
+ finally{busy=false;$('send').disabled=false;saveStore();renderHistory();scrollBottom();}
 }
-const fmt=(n,d=2)=>Number.isFinite(Number(n))?Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
-
-function drawChart(points){
- const canvas=document.getElementById('priceChart'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(1,Math.floor(w*dpr));canvas.height=Math.max(1,Math.floor(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const vals=points.map(p=>Number(p.price)).filter(Number.isFinite);
- if(vals.length<2){ctx.fillStyle='#8ea0bb';ctx.font='13px system-ui';ctx.fillText('Price history will appear after the next bot runs.',12,30);return;}
- const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.12||1,lo=min-pad,hi=max+pad,left=12,right=w-78,top=14,bottom=h-28;
- ctx.strokeStyle='#22314a';ctx.lineWidth=1;
- for(let n=0;n<4;n++){const y=top+(bottom-top)*n/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#8ea0bb';ctx.font='10px system-ui';ctx.fillText((hi-(hi-lo)*n/3).toFixed(1),right+7,y+3);}
- const x=k=>left+(right-left)*k/(vals.length-1),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
- const grad=ctx.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,'rgba(39,217,154,.28)');grad.addColorStop(1,'rgba(39,217,154,0)');
- ctx.beginPath();vals.forEach((v,k)=>k?ctx.lineTo(x(k),y(v)):ctx.moveTo(x(k),y(v)));ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
- ctx.beginPath();vals.forEach((v,k)=>k?ctx.lineTo(x(k),y(v)):ctx.moveTo(x(k),y(v)));ctx.strokeStyle='#27d99a';ctx.lineWidth=2;ctx.stroke();
- const last=vals[vals.length-1];ctx.fillStyle='#27d99a';ctx.beginPath();ctx.arc(right,y(last),3.5,0,Math.PI*2);ctx.fill();
- document.getElementById('chartRange').textContent=vals.length+' samples · '+min.toFixed(2)+' – '+max.toFixed(2)+' USDT';
-}
-async function loadDemo(){
- try{
-  const r=await fetch(base+'demo_state.json?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw Error('No AI demo report yet');
-  const d=await r.json(),m=d.ai_model||{};
-  document.getElementById('aiMode').textContent=d.mode==='BINANCE_FUTURES_DEMO_ONLY'?'DEMO':'—';
-  document.getElementById('aiModel').textContent=m.model||'—';
-  const sig=document.getElementById('aiSignal');sig.textContent=d.signal||'—';
-  sig.style.color=d.signal==='LONG'?'#27d99a':d.signal==='SHORT'?'#ff667d':'#edf3ff';
-  document.getElementById('aiUp').textContent=m.probability_up==null?'—':fmt(m.probability_up*100,1)+'%';
-  document.getElementById('aiDown').textContent=m.probability_down==null?'—':fmt(m.probability_down*100,1)+'%';
-  document.getElementById('aiScore').textContent=m.validation_balanced_accuracy==null?'—':fmt(m.validation_balanced_accuracy*100,1)+'%';
-  document.getElementById('aiBacktest').textContent=m.holdout_backtest_trades??'0';
-  document.getElementById('aiStatus').textContent=d.status||'—';
-  document.getElementById('aiUpdated').textContent=d.updated_at?new Date(d.updated_at).toLocaleString():'—';
-  const tr=m.training_report||{};
-  document.getElementById('rlStatus').textContent=m.rl_status||'NO MODEL';
-  document.getElementById('rlAction').textContent=m.rl_action||'HOLD';
-  document.getElementById('rlCandles').textContent=tr.candles_stored??tr.candles??'—';
-  document.getElementById('rlPromotion').textContent=tr.decision||tr.status||'PENDING';
-  document.getElementById('aiReason').textContent=(m.decision_reason||'No decision reason')+'\n'+(d.activity||'');
- }catch(e){
-  document.getElementById('aiMode').textContent='NOT RUN';
-  document.getElementById('aiReason').textContent=e.message+' — training can run without Demo API credentials; Demo execution requires Demo secrets.';
-  try{
-   const trr=await fetch(base+'rl_training_report.json?t='+Date.now(),{cache:'no-store'});
-   if(trr.ok){
-    const tr=await trr.json();
-    document.getElementById('rlStatus').textContent=tr.status||'TRAINING';
-    document.getElementById('rlAction').textContent='HOLD';
-    document.getElementById('rlCandles').textContent=tr.candles_stored??tr.candles??'—';
-    document.getElementById('rlPromotion').textContent=tr.decision||'PENDING';
-   }
-  }catch(_){}
- }
-}
-async function load(){
- try{
-  const r=await fetch(base+'state.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('State not available');const s=await r.json();
-  document.getElementById('connection').textContent='BOT DATA CONNECTED';
-  if(!livePoints.length){livePoints=Array.isArray(s.price_history)?s.price_history.slice(-300):[];drawChart(livePoints);}
-  const sig=s.last_signal||'NONE',signal=document.getElementById('signal');signal.textContent=sig;signal.style.color=sig==='LONG'?'#27d99a':sig==='SHORT'?'#ff667d':'#edf3ff';
-  document.getElementById('market').textContent=(s.symbol||'BTCUSDT')+' · '+(s.interval||'15m');
-  if(!livePoints.length)document.getElementById('price').textContent=fmt(s.last_price);
-  document.getElementById('ema9').textContent=fmt(s.ema9);
-  document.getElementById('ema21').textContent=fmt(s.ema21);
-  document.getElementById('rsi').textContent=fmt(s.rsi14);
-  document.getElementById('balance').textContent=fmt(s.balance)+' USDT';
-  document.getElementById('trades').textContent=s.trades??0;
-  const wins=Number(s.wins||0),trades=Number(s.trades||0);document.getElementById('winrate').textContent=(trades?fmt(wins/trades*100,1):'0')+'%';document.getElementById('wins').textContent=wins+' winning trades';
-  const p=s.position;document.getElementById('position').textContent=p?.side||'NONE';document.getElementById('entry').textContent=p?'Entry '+fmt(p.entry)+' · Qty '+fmt(p.qty,5):'No active paper position';
-  document.getElementById('updated').textContent=s.updated_at?new Date(s.updated_at).toLocaleString():'Waiting for first run';
-  document.getElementById('activity').textContent=s.last_activity||'No position change in the latest run.';
-  document.getElementById('refreshed').textContent='Dashboard refreshed '+new Date().toLocaleTimeString();
- }catch(e){document.getElementById('connection').textContent='WAITING FOR BOT';document.getElementById('activity').textContent=e.message+' — run the paper trading workflow once.';document.getElementById('refreshed').textContent='Dashboard refresh '+new Date().toLocaleTimeString();}
-}
-connectLive();load();loadDemo();setInterval(load,5000);setInterval(loadDemo,5000);window.addEventListener('resize',()=>drawChart(livePoints));
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('prompt').value;$('prompt').value='';$('prompt').style.height='auto';sendMessage(v);});
+$('prompt').addEventListener('input',()=>{$('prompt').style.height='auto';$('prompt').style.height=Math.min($('prompt').scrollHeight,180)+'px';});
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit();}});
+$('newChat').onclick=newChat;$('provider').onchange=()=>{setModels();saveStore();};$('openSettings').onclick=()=>$('settings').classList.add('show');$('cancelSettings').onclick=()=>$('settings').classList.remove('show');$('saveSettings').onclick=()=>{const v=$('endpoint').value.trim();if(v&&!/^https:\/\//i.test(v)){alert('Please enter a valid HTTPS Worker URL.');return;}saveStore();updateStatus();$('settings').classList.remove('show');};
+$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>sendMessage(b.dataset.prompt));
+$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice input is not supported in this browser.');return;}const rec=new SR();rec.lang='en-IN';rec.onresult=e=>{$('prompt').value=e.results[0][0].transcript;$('prompt').focus();};rec.start();};
+loadStore();
 </script></body></html>
