@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "dataset": "brain/data/sample.txt",
+  "output_dir": "brain/artifacts",
+  "max_seq_len": 96,
+  "d_model": 96,
+  "n_heads": 4,
+  "n_layers": 2,
+  "dropout": 0.1,
+  "batch_size": 16,
+  "learning_rate": 0.0003,
+  "steps": 300,
+  "eval_interval": 50,
+  "eval_batches": 10
+}
